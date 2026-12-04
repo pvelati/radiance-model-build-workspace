@@ -170,11 +170,19 @@ fi
 if [[ -z $message ]]; then
     message="Upload $(basename -- "$source_path")"
 fi
+user_name=$(git config user.name || true)
+user_email=$(git config user.email || true)
+[[ -n $user_name ]] || user_name="radiance-model-build"
+[[ -n $user_email ]] || user_email="radiance-model-build@localhost"
 git -C "$clone_dir" \
-    -c user.name="radiance-model-build" \
-    -c user.email="radiance-model-build@localhost" \
+    -c user.name="$user_name" \
+    -c user.email="$user_email" \
     commit -q -m "$message"
 
 printf 'pushing %d file(s) to %s@%s ...\n' "$file_count" "$repo" "$revision" >&2
+# A freshly created repository can carry an initial commit the local clone
+# does not know about, so rebase ours onto the remote before pushing.
+git -C "$clone_dir" fetch origin "$revision" 2>/dev/null || true
+git -C "$clone_dir" rebase "origin/$revision" --autostash 2>&1 >&2 || true
 git -C "$clone_dir" push origin "HEAD:$revision"
 printf 'uploaded https://huggingface.co/%s/tree/%s\n' "$repo" "$revision"
