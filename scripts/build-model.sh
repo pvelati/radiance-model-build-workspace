@@ -133,7 +133,7 @@ add_vision=0
 jtrue '.add_vision' && add_vision=1
 
 mapfile -t recipes < <(jq -r '.recipes[]?' <<<"$entry")
-((${#recipes[@]})) || rad_die "$id has no recipes in $catalog"
+# An entry with no recipes keeps the checkpoint's own encodings.
 resolved_recipes=()
 for recipe in "${recipes[@]}"; do
     if [[ $recipe == /* && -f $recipe ]]; then

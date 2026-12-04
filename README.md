@@ -242,6 +242,7 @@ values, tokenizer overrides and output name. Add an entry when you want a repeat
 | `wan-2.2-ti2v-5b-bf16` | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `wan-2.2-ti2v-5b-bf16` | BF16, video |
 | `hunyuan3d-2-bf16` | `tencent/Hunyuan3D-2` | `hunyuan3d-2-bf16` | uses `hunyuan3d-dit-v2-0/` |
 | `nomic-embed-v2-moe-bf16` | `nomic-ai/nomic-embed-text-v2-moe` | `nomic-embed-v2-moe-bf16` | embeddings |
+| `embeddinggemma-2-bf16` | `google/embeddinggemma-2` | none | embeddings, multimodal |
 | `breeze-tts2-bf16` | `BreezeBlue/Breeze-TTS-2` | `breeze-tts2-bf16` | TTS |
 | `muse-glimmer-30b-iq8r-dflash` | `meta-models/Muse-Glimmer-30B` | `museglimmer-30b-iq8r` | DFlash drafter |
 | `inkling2-mini-i8-calib` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `examples/.../inkling2-mini-i8` | one-card calibration container |

@@ -170,6 +170,14 @@
       "output": "nomic-embed-v2-moe-bf16.rad"
     },
     {
+      "id": "embeddinggemma-2-bf16",
+      "description": "Google EmbeddingGemma 2, BF16",
+      "source": "google/embeddinggemma-2",
+      "recipes": [],
+      "output": "embeddinggemma-2-bf16.rad",
+      "notes": "Multimodal embedding model (text, image, video, audio); no upstream recipe."
+    },
+    {
       "id": "breeze-tts2-bf16",
       "description": "Breeze-TTS-2 text to speech, BF16",
       "source": "BreezeBlue/Breeze-TTS-2",
