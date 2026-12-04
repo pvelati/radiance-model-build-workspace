@@ -1,0 +1,25 @@
+# Checked-out upstream source (bootstrap.sh creates it)
+radiance/
+
+# Synced from upstream by scripts/sync-recipes.sh; regenerate rather than commit
+/recipes/
+/recipes.old.*
+
+# Model weights and converted containers are never committed
+models/*
+!models/.gitkeep
+!models/catalog.json
+out/
+calib/
+*.rad
+*.gguf
+*.safetensors
+*.hfget-manifest
+*.part
+
+# Local configuration and caches
+.env
+.cache/
+.direnv/
+result
+result-*

@@ -1,0 +1,26 @@
+# Calibration pass for Inkling 2 Mini Uncensored on one 32 GiB card.
+#
+# This is an offline run: radiance reads every document in calib-corpus once through prefill
+# and writes the Hessians into calib-dir, then exits. It does not serve an API.
+#
+# Run from the workspace root. `inkling2-mini-i8.rad` keeps every routed expert in rotated
+# int8, so it fits one card at tp: 1. The BF16 container is about 53 GB and needs two cards;
+# use this one-card path unless you have two R9700s.
+server:
+  host: 127.0.0.1
+  port: 8000
+
+memory:
+  gpu-headroom-mib: 160
+
+models:
+  inkling2-mini-calib:
+    model: out/inkling2-mini-i8.rad
+    tp: 1
+    max-num-seqs: 1
+    max-model-len: 16384
+    max-num-batched-tokens: 4096
+    kv-cache-dtype: i8
+    num-speculative-tokens: 0
+    calib-corpus: examples/inkling-2-mini-uncensored/corpus.jsonl
+    calib-dir: calib/inkling2-mini

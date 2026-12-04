@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "minicpm5-2b-iq8r",
+      "description": "MiniCPM5-2B with the DSpark drafter, IQ8R",
+      "source": "openbmb/MiniCPM5-2B",
+      "draft": "openbmb/MiniCPM5-2B-DSpark",
+      "recipes": ["minicpm5-2b-iq8r.recipe"],
+      "tokenizer": "tokenizer.json",
+      "output": "minicpm5-2b-iq8r.rad",
+      "notes": "Small text model; needs a radiance build newer than 1.17.0."
+    },
+    {
+      "id": "lfm3-1.7b-iq8r",
+      "description": "LiquidAI LFM3-1.7B, rotated int8 trunk",
+      "source": "LiquidAI/LFM3-1.7B",
+      "recipes": ["lfm3-1.7b-iq8r.recipe"],
+      "output": "lfm3-1.7b-iq8r.rad"
+    },
+    {
+      "id": "ling-3.0-tiny-iq8r",
+      "description": "Ling-3.0-tiny, IQ8R trunk and experts",
+      "source": "inclusionAI/Ling-3.0-tiny",
+      "recipes": ["ling-3.0-tiny-iq8r.recipe"],
+      "output": "ling-3.0-tiny-iq8r.rad"
+    },
+    {
+      "id": "qwen3.6-35b-a3b-iq8r",
+      "description": "Qwen3.6-35B-A3B, IQ8R trunk and int8 experts",
+      "source": "Qwen/Qwen3.6-35B-A3B",
+      "recipes": ["q36-35b-a3b-iq8r.recipe"],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "output": "qwen3.6-35b-a3b-iq8r.rad"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq8r",
+      "description": "Qwen4-35B-A3B, data-free IQ8R",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "recipes": ["qwen4-35b-a3b-iq8r.recipe"],
+      "output": "qwen4-35b-a3b-iq8r.rad"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq8r-df2",
+      "description": "Qwen4-35B-A3B IQ8R with the RadixArk DFlash2 drafter",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "draft": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "recipes": ["qwen4-35b-a3b-df2.recipe", "qwen4-35b-a3b-iq8r.recipe"],
+      "tokenizer": "tokenizer-compat/tokenizer.json",
+      "chat_template": "tokenizer-compat/chat_template.jinja",
+      "output": "qwen4-35b-a3b-iq8r-df2.rad"
+    },
+    {
+      "id": "glm53-flash-iqr-v4",
+      "description": "GLM-5.3-Flash, IQR-V4 experts and IQ8R linears",
+      "source": "zai-org/GLM-5.3-Flash",
+      "recipes": ["glm53-iqr-v4.recipe"],
+      "args": ["--max-spec", "3", "--kv-cache-dtype", "bf16"],
+      "output": "glm53-flash-iqr-v4.rad"
+    },
+    {
+      "id": "gemma4-26b-a4b-dflash-i8",
+      "description": "Gemma 4 26B-A4B-it with DFlash, int8 experts",
+      "source": "google/gemma-4-26B-A4B-it",
+      "draft": "z-lab/gemma-4-26B-A4B-it-DFlash",
+      "recipes": ["gemma4-26b-a4b-df-i8.recipe"],
+      "output": "gemma4-26b-a4b-dflash-i8.rad",
+      "gated": true
+    },
+    {
+      "id": "gemma4-12b-i8g",
+      "description": "Gemma 4 12B unified with the assistant head, int8",
+      "source": "google/gemma-4-12B-it",
+      "draft": "google/gemma-4-12B-it-assistant",
+      "recipes": ["gemma4-12b-i8g.recipe"],
+      "set": {
+        "quantization_config.quant_method": "compressed-tensors"
+      },
+      "output": "gemma4-12b-i8g.rad",
+      "gated": true
+    },
+    {
+      "id": "qwen3.8-27b-iq8r-rtn",
+      "description": "Qwen3.8-27B IQ8R RTN with DFlash2 (no calibration)",
+      "source": "Qwen/Qwen3.8-27B",
+      "draft": "z-lab/Qwen3.8-27B-DFlash2",
+      "recipes": ["q38-27b-iq8r-rtn.recipe"],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "output": "qwen3.8-27b-iq8r-rtn.rad"
+    },
+    {
+      "id": "qwen3.8-27b-iq8r-dflash",
+      "description": "Qwen3.8-27B IQ8R GPTQ with DFlash2",
+      "source": "Qwen/Qwen3.8-27B",
+      "draft": "z-lab/Qwen3.8-27B-DFlash2",
+      "recipes": ["q38-27b-iq8r.recipe"],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "output": "qwen3.8-27b-iq8r-dflash.rad",
+      "requires_calib": true,
+      "notes": "Set CALIB=DIR or pass --calib DIR; use the -rtn entry for a data-free build."
+    },
+    {
+      "id": "qwen-image-2.1-iq8r",
+      "description": "Qwen-Image 2.1 text-to-image and image editing, IQ8R",
+      "source": "Qwen/Qwen-Image-2.1",
+      "recipes": ["qwen-image-2.1-iq8r.recipe"],
+      "output": "qwen-image-2.1-iq8r.rad"
+    },
+    {
+      "id": "ltx-2.5-iq8r",
+      "description": "LTX-2.5 diffusers pipeline, IQ8R linears",
+      "source": "Lightricks/LTX-2.5-Diffusers",
+      "recipes": ["ltx-2.5-iq8r.recipe"],
+      "output": "ltx-2.5-iq8r.rad",
+      "gated": true
+    },
+    {
+      "id": "flux-3-klein-iq8r",
+      "description": "FLUX.3 klein, IQ8R linears",
+      "source": "black-forest-labs/flux-3-image-klein",
+      "recipes": ["flux-3-klein-iq8r.recipe"],
+      "output": "flux-3-klein-iq8r.rad",
+      "gated": true
+    },
+    {
+      "id": "krea-2-raw-iq8r",
+      "description": "Krea 2 Raw, IQ8R linears",
+      "source": "krea/Krea-2-Raw",
+      "recipes": ["krea-2-iq8r.recipe"],
+      "output": "krea-2-raw-iq8r.rad",
+      "gated": true
+    },
+    {
+      "id": "krea-2-turbo-iq8r",
+      "description": "Krea 2 Turbo, IQ8R linears",
+      "source": "krea/Krea-2-Turbo",
+      "recipes": ["krea-2-iq8r.recipe"],
+      "output": "krea-2-turbo-iq8r.rad",
+      "gated": true
+    },
+    {
+      "id": "wan-2.2-ti2v-5b-bf16",
+      "description": "Wan 2.2 TI2V-5B diffusers pipeline, BF16",
+      "source": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "recipes": ["wan-2.2-ti2v-5b-bf16.recipe"],
+      "output": "wan-2.2-ti2v-5b-bf16.rad"
+    },
+    {
+      "id": "hunyuan3d-2-bf16",
+      "description": "Hunyuan3D-2 shape model, BF16",
+      "source": "tencent/Hunyuan3D-2",
+      "input_subdir": "hunyuan3d-dit-v2-0",
+      "recipes": ["hunyuan3d-2-bf16.recipe"],
+      "output": "hunyuan3d-2-bf16.rad"
+    },
+    {
+      "id": "nomic-embed-v2-moe-bf16",
+      "description": "nomic-embed-text-v2-moe, BF16",
+      "source": "nomic-ai/nomic-embed-text-v2-moe",
+      "recipes": ["nomic-embed-v2-moe-bf16.recipe"],
+      "output": "nomic-embed-v2-moe-bf16.rad"
+    },
+    {
+      "id": "breeze-tts2-bf16",
+      "description": "Breeze-TTS-2 text to speech, BF16",
+      "source": "BreezeBlue/Breeze-TTS-2",
+      "recipes": ["breeze-tts2-bf16.recipe"],
+      "output": "breeze-tts2-bf16.rad"
+    },
+    {
+      "id": "muse-glimmer-30b-iq8r-dflash",
+      "description": "Muse-Glimmer-30B IQ8R with its DFlash drafter",
+      "source": "meta-models/Muse-Glimmer-30B",
+      "draft": "meta-models/Muse-Glimmer-30B-assistant",
+      "recipes": ["museglimmer-30b-iq8r.recipe"],
+      "set": {
+        "quantization_config.quant_method": "compressed-tensors"
+      },
+      "output": "muse-glimmer-30b-iq8r-dflash.rad"
+    },
+    {
+      "id": "inkling2-mini-bf16-calib",
+      "description": "Inkling 2 Mini Uncensored BF16 calibration container",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "recipes": ["inkling2-mini-bf16.recipe"],
+      "output": "inkling2-mini-bf16.rad",
+      "notes": "Build this first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians."
+    },
+    {
+      "id": "inkling2-mini-i8-calib",
+      "description": "Inkling 2 Mini Uncensored, every routed expert in rotated int8 (one-card calibration container)",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "recipes": ["examples/inkling-2-mini-uncensored/recipes/inkling2-mini-i8.recipe"],
+      "output": "inkling2-mini-i8.rad",
+      "notes": "Use this on a single 32 GiB card (tp: 1). Build it first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians. The BF16 entry needs about 53 GiB and two cards."
+    },
+    {
+      "id": "inkling2-mini-iq4r-v4",
+      "description": "Inkling 2 Mini Uncensored IQ4R-V4 with DFlash2 and vision",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "draft": "incoai/Inkling-2-Mini-DFlash2",
+      "recipes": ["inkling2-mini-iq4r-v4.recipe"],
+      "args": ["--max-ctx", "200000"],
+      "output": "inkling-2-mini-uncensored-iq4r-v4.rad",
+      "requires_calib": true,
+      "add_vision": true,
+      "notes": "Needs the calib/ directory recorded from inkling2-mini-i8-calib on one card (or inkling2-mini-bf16-calib on two)."
+    }
+  ]
+}
