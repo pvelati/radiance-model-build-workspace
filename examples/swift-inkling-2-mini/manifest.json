@@ -1,0 +1,36 @@
+{
+  "target": "B",
+  "id": "swift-inkling-2-mini",
+  "source": "ukisai/Swift-Inkling-2-Mini",
+  "source_revision": "b4c962b25540c023f77ff688919ffd2e454fb62a",
+  "license": "apache-2.0",
+  "license_notice": "Apache License 2.0 (UkisAI contribution); derivative of thinkingmachines/Inkling-2-Mini (Apache-2.0).",
+  "attribution": "UkisAI contribution to thinkingmachines/Inkling-2-Mini",
+  "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
+  "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
+  "workspace_commit": "287dbee",
+  "recipe": null,
+  "quantization": "bf16 (checkpoint's own)",
+  "calibration": "none required for bf16",
+  "drafter": null,
+  "vision": true,
+  "output": "swift-inkling-2-mini.rad",
+  "byte_size": 52152582144,
+  "sha256": "ff9692ed3fe2cd5eee20c940ff61778c08cb6944da3ce99e49b9c073edfbd118",
+  "architecture": "inkling2",
+  "context_length": 1048576,
+  "build_timestamp": "2026-12-05",
+  "validation": "rad-info: 48.57 GiB, 6844 weights, 148 metadata keys, 248077 tokens, chat template 6867 bytes, architecture inkling2",
+  "alternative_outputs": [
+    {
+      "output": "swift-inkling-2-mini-iq4r-v4.rad",
+      "recipe": "inkling2-mini-iq4r-v4.recipe",
+      "requires_calib": true,
+      "calibration": "/var/tmp/ink4/calib (empty)",
+      "status": "converted, magic 00000000 reported so far (conversion in progress)"
+    }
+  ],
+  "limitations": [
+    "Not formally labeled uncensored by the source; described honestly as low over-refusal: 58.6% fewer thinking tokens, <1% loss vs base. Benchmarks: GPQA-Diamond 86.67%->85.45%, MMLU-Pro 83.19%->82.41%, C-Eval 82.15%->84.40%, IFBench 76.07%->73.73%, AIME 2024-2026 99.33%->97.11%, HMMT Nov2025 66.67%->64.67%."
+  ]
+}

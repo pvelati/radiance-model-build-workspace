@@ -1,0 +1,35 @@
+{
+  "target": "A",
+  "id": "swift-1.5-qwen3.8-27b-bf16-robe",
+  "source": "ukisai/Swift-1.5-Qwen3.8-27b",
+  "source_revision": "0c7d5ed449852ba62df1365e38513c9d18498b28",
+  "license": "swift-open-license-1.0",
+  "license_notice": "Swift Open License v1.0 (UkisAI); derivative of Qwen3.8-27B (Apache-2.0); NOTICE documents weights further adapted from Swift 1.0 by UkisAI.",
+  "attribution": "UkisAI contribution to Qwen3.8-27B",
+  "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
+  "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
+  "workspace_commit": "287dbee",
+  "recipe": null,
+  "quantization": "bf16 (checkpoint's own)",
+  "calibration": "none required (bf16)",
+  "drafter": null,
+  "vision": true,
+  "output": "swift-1.5-qwen3.8-27b-bf16-robe.rad",
+  "byte_size": 54723227648,
+  "sha256": "d5c028a8fd23fa02b929c9814bdea1d8b27b114365376d418dda2692de9b2177",
+  "architecture": "qwen35",
+  "context_length": 262144,
+  "build_timestamp": "2026-12-05",
+  "validation": "rad-info: 50.96 GiB, 1024 weights, 134 metadata keys, 248077 tokens 247587 merges 4 chain steps NFC, 15 of 1199 checkpoint tensors read by no declared weight (mtp extras)",
+  "alternative_sources": [
+    {
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b-Quark-FP8-dynamic-AMD",
+      "source_revision": "e69fcf47f01060a3cde61fb1f79bbfb5a4bb1ebb",
+      "status": "failed",
+      "reason": "quantisation 'quark' cannot be imported: Quark requires global MXFP4 (fp4, per_group 32, e8m0 scales), with only MXFP4 or 128x128 E4M3 block-FP8 layer overrides; no architecture plugin claims 'qwen35' at quantisation 'quark' (qwen35 served at: (unquantised), fp8_e4m3, w8a8_fwht128)"
+    }
+  ],
+  "limitations": [
+    "Quark-FP8-dynamic-AMD candidate fails under plain Radiance 2.5.0; plain bf16 27B is the working Target A answer."
+  ]
+}

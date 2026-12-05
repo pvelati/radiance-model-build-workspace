@@ -1,0 +1,31 @@
+{
+  "target": "C",
+  "id": "qwen4-35b-a3b-bf16",
+  "source": "Qwen/Qwen4-35B-A3B",
+  "source_revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "license": "apache-2.0",
+  "license_notice": "Apache License 2.0 (Alibaba Cloud / Qwen).",
+  "attribution": "Alibaba Cloud (Qwen)",
+  "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
+  "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
+  "workspace_commit": "287dbee",
+  "recipe": null,
+  "quantization": "bf16 (checkpoint's own)",
+  "calibration": "none required (bf16)",
+  "drafter": null,
+  "vision": true,
+  "output": "qwen4-35b-a3b-bf16.rad",
+  "byte_size": 113660071936,
+  "sha256": "434f1b73f29e3b1aad1169813346a8af3d339d70bcdcde9b31694b7f6e46d30d",
+  "architecture": "qwen4exp",
+  "context_length": 1048576,
+  "build_timestamp": "2026-12-05",
+  "validation": "rad-info: 105.85 GiB, 22148 weights, 184 metadata keys, 355 tensors 40.81 GiB model, chat template 11895 bytes, vocab 7218320",
+  "references": {
+    "two_card": "StillDeadcode/qwen4-35b-a3b-iq8r-rtn",
+    "single_card": "StillDeadcode/qwen3.8-27b-iqr-v4"
+  },
+  "limitations": [
+    "IQ8R-rtn and IQR-V4 both fail at declare time in this environment ('mtp.draft_head.weight wanted in two stored forms' for IQ8R; '4 op form(s) no kernel in loaded libraries' for IQR-V4). bf16 is the cleanest working single-card answer; tp: 1 on one 32 GB R9700."
+  ]
+}
