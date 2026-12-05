@@ -28,7 +28,7 @@ curl and jq. ROCm, PyTorch and a local GPU are not required for conversion.
 | `scripts/lib.sh` | Shared paths, image pull and podman invocation |
 | `models/catalog.json` | Curated sources, drafters, recipes and output names |
 | `examples/` | Worked build sequences, including Inkling 2 Mini |
-| `recipes/` | Upstream recipes for the catalog families, pruned to those five families |
+| `recipes/` | Upstream recipes for the catalog families plus Qwen3.8-Flash-Next |
 | `models/hf/` | Downloaded checkpoints, ignored by git |
 | `out/` | Converted `.rad` files, ignored by git |
 | `shell.nix` | Host tools for the wrappers |
@@ -253,9 +253,10 @@ values, tokenizer overrides and output name. Add an entry when you want a repeat
 
 The catalog is limited to the five published families: Qwen3.8-27B (including the Swift
 variants), EmbeddingGemma 2, Qwen4-35B-A3B (including the uncensored build), Inkling 2 Mini
-(including the Swift variant), and Qwen-Image 2.1 with its Turbo variant. Recipes for other
-models were removed. `./scripts/sync-recipes.sh` restores the full upstream set when you need
-a one-off conversion outside those families, and `rad-convert.sh` takes a recipe path directly.
+(including the Swift variant), Qwen-Image 2.1 with its Turbo variant, and the
+Qwen3.8-Flash-Next recipes. Recipes for other models were removed.
+`./scripts/sync-recipes.sh` restores the full upstream set when you need a one-off
+conversion outside those families, and `rad-convert.sh` takes a recipe path directly.
 
 ## Direct conversion
 
@@ -390,7 +391,8 @@ Use `qwen3.8-27b-iq8r-rtn` for a data-free RTN build instead.
 
 ## Recipes
 
-The committed `recipes/` directory is pruned to the five catalog families. `sync-recipes.sh`
+The committed `recipes/` directory is pruned to the five catalog families plus
+Qwen3.8-Flash-Next (the `qwen4exp-*` recipes and the Swift 1.5 variant). `sync-recipes.sh`
 copies the full upstream recipe set from the Radiance development branch. Run it when you
 need a recipe outside the catalog:
 
