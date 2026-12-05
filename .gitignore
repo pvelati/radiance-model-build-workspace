@@ -1,8 +1,7 @@
 # Checked-out upstream source (bootstrap.sh creates it)
 radiance/
 
-# Synced from upstream by scripts/sync-recipes.sh; regenerate rather than commit
-/recipes/
+# Synced from upstream by scripts/sync-recipes.sh; committed pruned to the catalog families
 /recipes.old.*
 
 # Model weights and converted containers are never committed
@@ -19,6 +18,8 @@ calib/
 
 # Local configuration and caches
 .env
+.tmp/
+data
 .cache/
 .direnv/
 result

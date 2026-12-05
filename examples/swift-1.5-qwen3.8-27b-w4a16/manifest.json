@@ -1,0 +1,48 @@
+{
+  "target": "A",
+  "id": "swift-1.5-qwen3.8-27b-w4a16",
+  "source": "ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AutoRound",
+  "source_revision": "278de52d4252d0b7c0ea01833d1403cd386c65ef",
+  "license": "other",
+  "license_name": "swift-open-license-1.0",
+  "license_notice": "Swift Open License v1.0 for the Swift contribution (UkisAI); derivative of Qwen3.8-27B (Apache-2.0, Copyright 2026 Alibaba Cloud); weights further adapted from Swift 1.0; retained files under Apache-2.0.",
+  "attribution": "UkisAI contribution to Qwen3.8-27B",
+  "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
+  "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
+  "workspace_commit": "6fb3c73",
+  "recipe": "q38-27b-w4a16.recipe",
+  "quantization": "W4A16 AutoRound, group 128, symmetric (release codes imported exactly)",
+  "calibration": "none in this build; the release was calibrated by its author on 256 samples of ultrachat_200k at length 2048",
+  "drafter": null,
+  "vision": true,
+  "vision_tensors": 333,
+  "output": "swift-1.5-qwen3.8-27b-w4a16.rad",
+  "byte_size": 18653450240,
+  "sha256": "2d166c4f475743267b165f04c0ea0d014f4d6518a3f69a2b1ef31b3b0baa8fc6",
+  "architecture": "qwen35",
+  "context_length": 262144,
+  "build_timestamp": "2026-12-05",
+  "build_command": "./scripts/rad-convert.sh models/hf/ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AutoRound -o out/swift-1.5-qwen3.8-27b-w4a16.rad --recipe recipes/q38-27b-w4a16.recipe --cpu --max-spec 3 --kernels libr4d:libavx:libref --max-ctx 4096 --max-tok 128 --no-error",
+  "plan": "1039 weights: 288 imported from the release's packed codes, 749 kept as the checkpoint holds them, 2 quantised by the recipe; plan estimated 17.36 GiB",
+  "validation": "rad-info: 17.37 GiB, 1039 weights, 395 metadata keys, architecture qwen35, source quant fp8_e4m3, 248077 tokens, 247587 merges, chat template 8952 bytes, 333 vision tensors",
+  "alternative_sources": [
+    {
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b",
+      "source_revision": "0c7d5ed449852ba62df1365e38513c9d18498b28",
+      "status": "built",
+      "output": "swift-1.5-qwen3.8-27b-bf16-robe.rad",
+      "note": "bf16, 50.96 GiB, needs two cards, so it is not the single-card profile and is not published"
+    },
+    {
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b-Quark-FP8-dynamic-AMD",
+      "source_revision": "e69fcf47f01060a3cde61fb1f79bbfb5a4bb1ebb",
+      "status": "failed",
+      "reason": "quantisation 'quark' cannot be imported: Quark requires global MXFP4 (fp4, per_group 32, e8m0 scales), with only MXFP4 or 128x128 E4M3 block-FP8 layer overrides; no architecture plugin claims 'qwen35' at quantisation 'quark'"
+    }
+  ],
+  "limitations": [
+    "Serving was not run on the R9700 in this workspace; the single-card claim rests on the container size.",
+    "The bf16 build of the same model is about 51 GiB and needs two cards.",
+    "The Quark FP8 release does not load under plain Radiance 2.5.0."
+  ]
+}

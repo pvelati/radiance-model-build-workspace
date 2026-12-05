@@ -1,36 +1,44 @@
 {
   "target": "B",
-  "id": "swift-inkling-2-mini",
+  "id": "swift-inkling-2-mini-iq4r-v4",
   "source": "ukisai/Swift-Inkling-2-Mini",
   "source_revision": "b4c962b25540c023f77ff688919ffd2e454fb62a",
   "license": "apache-2.0",
-  "license_notice": "Apache License 2.0 (UkisAI contribution); derivative of thinkingmachines/Inkling-2-Mini (Apache-2.0).",
-  "attribution": "UkisAI contribution to thinkingmachines/Inkling-2-Mini",
+  "license_name": "apache-2.0",
+  "license_notice": "Apache License 2.0. Derivative of thinkingmachines/Inkling-2-Mini (Apache-2.0). Drafter from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0).",
+  "attribution": "UkisAI contribution to Inkling 2 Mini; drafter by incoai.",
   "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
   "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
-  "workspace_commit": "287dbee",
-  "recipe": null,
-  "quantization": "bf16 (checkpoint's own)",
-  "calibration": "none required for bf16",
-  "drafter": null,
+  "workspace_commit": "6fb3c73",
+  "recipe": "inkling2-mini-iq4r-v4.recipe",
+  "quantization": "IQ4R-V4: routed experts and drafter attention/gate_up in trellis int4 (tcq16 mad, fwht128); trunk linears, head, token embedding and drafter ffn_down in rotated int8.",
+  "calibration": "identity Hessians: the pinned 2.5.0 image cannot serve an int8-expert calibration container and the bf16 calibration container needs two cards; with identity Hessians the GPTQ fit reduces to round-to-nearest",
+  "drafter": "incoai/Inkling-2-Mini-DFlash2@4f9088ea66c21f2b99ed657d1941c306b03e84d2, max_spec 7",
   "vision": true,
-  "output": "swift-inkling-2-mini.rad",
-  "byte_size": 52152582144,
-  "sha256": "ff9692ed3fe2cd5eee20c940ff61778c08cb6944da3ce99e49b9c073edfbd118",
+  "output": "inkling-2-mini-uncensored-iq4r-v4.rad",
+  "byte_size": 15496360448,
+  "sha256": "8e97ffcfbf420ef291f6b132dd5f49b8fc1eeaaebd14adcbc1257d7505ae2734",
   "architecture": "inkling2",
-  "context_length": 1048576,
+  "context_length": 200000,
   "build_timestamp": "2026-12-05",
-  "validation": "rad-info: 48.57 GiB, 6844 weights, 148 metadata keys, 248077 tokens, chat template 6867 bytes, architecture inkling2",
-  "alternative_outputs": [
+  "build_command": "CALIB=/var/tmp/ink4/calib RADIANCE_PODMAN_GPU=1 ./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini -o out/swift-inkling-2-mini-iq4r-v4.rad --recipe recipes/inkling2-mini-iq4r-v4.recipe --draft-model models/hf/incoai/Inkling-2-Mini-DFlash2 --max-ctx 200000 --gpus 0",
+  "vision_command": "./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini -o out/swift-inkling-2-mini-iq4r-v4-vision.rad --add-vision out/swift-inkling-2-mini-iq4r-v4.rad --max-ctx 200000",
+  "plan": "6920 weights: 6321 quantised by the recipe, 599 kept as the checkpoint holds them; about 13.81 GiB for the text trunk and drafter. The vision pass adds the 23-block bf16 tower.",
+  "validation": "rad-info: 14.43 GiB, 7250 weights, 185 metadata keys, architecture inkling2, 24 layers, hidden 2304, 24 heads / 8 KV heads, 200058 tokens, 424413 merges, chat template 6867 bytes",
+  "alternatives": [
     {
-      "output": "swift-inkling-2-mini-iq4r-v4.rad",
-      "recipe": "inkling2-mini-iq4r-v4.recipe",
-      "requires_calib": true,
-      "calibration": "/var/tmp/ink4/calib (empty)",
-      "status": "converted, magic 00000000 reported so far (conversion in progress)"
+      "source": "ukisai/Swift-Inkling-2-Mini",
+      "source_revision": "b4c962b25540c023f77ff688919ffd2e454fb62a",
+      "status": "built",
+      "output": "swift-inkling-2-mini.rad",
+      "note": "bf16, 48.57 GiB, needs two cards, so it is not published"
     }
   ],
   "limitations": [
-    "Not formally labeled uncensored by the source; described honestly as low over-refusal: 58.6% fewer thinking tokens, <1% loss vs base. Benchmarks: GPQA-Diamond 86.67%->85.45%, MMLU-Pro 83.19%->82.41%, C-Eval 82.15%->84.40%, IFBench 76.07%->73.73%, AIME 2024-2026 99.33%->97.11%, HMMT Nov2025 66.67%->64.67%."
-  ]
+    "Quantised without calibration; the calibration directory was empty, so libquant used RTN.",
+    "The drafter was trained on the base Inkling 2 Mini, so draft acceptance on this fine-tune may be lower.",
+    "Serving was not run on the R9700 in this workspace; the single-card claim rests on the container size and the recipe's one-card profile.",
+    "The source is not formally labeled uncensored; the repository name follows the community convention and the card states the caveat."
+  ],
+  "local_output": "out/swift-inkling-2-mini-iq4r-v4-vision.rad"
 }

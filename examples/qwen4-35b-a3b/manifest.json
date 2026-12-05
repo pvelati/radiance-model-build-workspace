@@ -1,31 +1,46 @@
 {
   "target": "C",
-  "id": "qwen4-35b-a3b-bf16",
-  "source": "Qwen/Qwen4-35B-A3B",
-  "source_revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "id": "qwen4-35b-a3b-uncensored-w4nl64-i8",
+  "source": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+  "source_revision": "0b86787a3396095bc19ab2746ac58040ee53cc01",
   "license": "apache-2.0",
-  "license_notice": "Apache License 2.0 (Alibaba Cloud / Qwen).",
-  "attribution": "Alibaba Cloud (Qwen)",
+  "license_name": "apache-2.0",
+  "license_notice": "Apache License 2.0, Copyright 2026 Alibaba Cloud (base Qwen4-35B-A3B). The uncensored fine-tune is by OpenUncensored and is distributed under Apache-2.0; it changes 78 tensors in layers 8 to 33 via directional ablation.",
+  "attribution": "Qwen team, Alibaba Cloud; OpenUncensored directional-ablation fine-tune",
   "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
   "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
-  "workspace_commit": "287dbee",
-  "recipe": null,
-  "quantization": "bf16 (checkpoint's own)",
-  "calibration": "none required (bf16)",
-  "drafter": null,
+  "workspace_commit": "6fb3c73",
+  "recipe": "qwen4moe35b-w4nl64-i8-hc8m.recipe",
+  "quantization": "w4nl64 routed experts (E4M3 scale plus f32 second scale, Hadamard rotated 128 wide); trunk linears rotated int8 in 128-column groups; hyper-connection mixing and MTP fc matrices E4M3; head int8; PLE n-gram table E4M3 with a fixed bf16 scale.",
+  "calibration": "none; data-free pass 1",
+  "drafter": "embedded MTP head, 2-bit draft head",
   "vision": true,
-  "output": "qwen4-35b-a3b-bf16.rad",
-  "byte_size": 113660071936,
-  "sha256": "434f1b73f29e3b1aad1169813346a8af3d339d70bcdcde9b31694b7f6e46d30d",
+  "output": "qwen4-35b-a3b-uncensored-w4nl64-i8.rad",
+  "byte_size": 42122407936,
+  "sha256": "3056030936d3867684882fd8c5c11faccaa989ee24e17ba7f9e5ada09f9fcf0d",
   "architecture": "qwen4exp",
   "context_length": 1048576,
   "build_timestamp": "2026-12-05",
-  "validation": "rad-info: 105.85 GiB, 22148 weights, 184 metadata keys, 355 tensors 40.81 GiB model, chat template 11895 bytes, vocab 7218320",
-  "references": {
-    "two_card": "StillDeadcode/qwen4-35b-a3b-iq8r-rtn",
-    "single_card": "StillDeadcode/qwen3.8-27b-iqr-v4"
-  },
+  "build_command": "./scripts/rad-convert.sh models/hf/OpenUncensored/Qwen4-35B-A3B-Uncensored -o out/qwen4-35b-a3b-uncensored-w4nl64-i8.rad --recipe recipes/qwen4moe35b-w4nl64-i8-hc8m.recipe --cpu --max-spec 3 --kernels libr4d:libavx:libref --max-ctx 4096 --max-tok 128 --no-error",
+  "plan": "22,149 logical weights: 21,362 quantised by the recipe, 787 kept as the checkpoint holds them; about 39.14 GiB. The PLE n-gram table is 19.07 GiB and can be host-placed with ngram-placement, leaving about 20 GiB of weights on the card at tp: 1.",
+  "validation": "rad-info: 39.23 GiB, 22,149 weights, 184 metadata keys, architecture qwen4exp, 248077 tokens, 247587 merges, chat template 11895 bytes, 40 layers, 256 experts top-8, MTP 1 layer, n_ctx_train 1048576",
+  "alternatives": [
+    {
+      "profile": "IQ8R-rtn",
+      "status": "failed",
+      "reason": "declare failed: mtp.draft_head.weight wanted in two stored forms: r4d.w2a8.frag.g128 by gemm_nt_q_w2a8_halo vs (as it is) by gemm_nt_q_w2a8_tiled; 116 device and 254 host bands resolved to nothing"
+    },
+    {
+      "profile": "IQR-V4",
+      "status": "failed",
+      "reason": "declare failed: 4 op form(s) no kernel in loaded libraries (gemm_nt_q N=12288 K=2048 group=128 dtype=i8a8h M=16/64/127/8192 on device)"
+    }
+  ],
   "limitations": [
-    "IQ8R-rtn and IQR-V4 both fail at declare time in this environment ('mtp.draft_head.weight wanted in two stored forms' for IQ8R; '4 op form(s) no kernel in loaded libraries' for IQR-V4). bf16 is the cleanest working single-card answer; tp: 1 on one 32 GB R9700."
+    "Serving was not run on the R9700 in this workspace; the single-card claim rests on the container size and the host-placed PLE table, not on a measured VRAM run.",
+    "One 262k sequence is about 25 GiB and fits; four concurrent 262k sequences are 32 to 34 GiB and may not fit on a 32 GB card.",
+    "Exact peak VRAM with the PLE table on disk was not measured.",
+    "The build uses a data-free w4nl64 pass, not a calibrated quantisation.",
+    "The uncensored source is a directional-ablation fine-tune; it may comply with requests the base model refuses."
   ]
 }
