@@ -255,6 +255,12 @@ fit 16 GB.
 - **Quantisation error:** QSA, attention, SSM and delta-net rules mean about
   `6.2e-03` to `6.3e-03` per weight, routed expert rules about `6.8e-02`,
   drafter rules about `1.2e-01`, worst `dflash.draft_head.weight` `4.3e-01`.
+- **Upload state:** `pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4` (public). Verified
+  tree: `.gitattributes` 1591, `LICENSE` 11544, `README.md` 6772,
+  `manifest.json` 4962, `qwen4-35b-a3b-uncensored-iqr-v4.rad` 43,512,446,976
+  bytes, the same size as the local file. Commits: README `878f3838`,
+  manifest `6a0c4e06`, license `d67182be`, container `da4c4e9a`. The build files
+  are committed in the workspace at `a2b81f4`.
 - **Single-card plan:** `tp: 1`, `max-model-len: 262144`,
   `kv-cache-dtype: i8`, `ngram-placement: disk`, `checkpoint-slots: 32`,
   `num-speculative-tokens: 3`. The 19 GiB PLE table stays on the host, leaving
