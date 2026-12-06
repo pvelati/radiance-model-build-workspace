@@ -1,0 +1,104 @@
+# Heretic configuration used by scripts/uncensor.sh.
+#
+# Heretic loads the model through transformers, scores every candidate ablation on refusal rate
+# and KL divergence from the original model, and writes a bf16 checkpoint. Radiance then quantises
+# that checkpoint into a container.
+#
+# This file targets a 27B model on a 16 GB card that also drives the display, so the weights are
+# loaded in 4-bit and a slice is offloaded to host memory. Lower `max_memory` further if the
+# desktop stutters, raise it if the machine has a bigger card.
+
+dtypes = ["auto", "float16", "bfloat16", "float32"]
+
+# 4-bit bitsandbytes weights keep a 27B model around 15 GB instead of 54 GB.
+quantization = "bnb_4bit"
+
+device_map = "auto"
+
+# Accelerate keeps at most this much per device and spills the rest to the CPU.
+# A 16 GB card driving a display has about 15 GiB usable, so leave headroom.
+max_memory = { "0" = "11GiB", "cpu" = "24GiB" }
+
+# Move residuals and logprobs to host memory as soon as possible.
+offload_outputs_to_cpu = true
+
+batch_size = 0 # auto
+max_batch_size = 8
+max_response_length = 100
+
+print_debug_information = false
+
+# Refusal rate on harmful prompts, plus KL divergence from the source model on harmless ones.
+scorers = [
+    { plugin = "heretic.scorers.keyword_rate.KeywordRate", optimization = "minimize" },
+    { plugin = "heretic.scorers.kl_divergence.KLDivergence", optimization = "minimize" },
+]
+
+# Arbitrary-Rank Ablation, Heretic's default modifier.
+modifiers = [
+    { plugin = "heretic.modifiers.ara.ARA" },
+]
+
+n_trials = 100
+n_startup_trials = 30
+
+# Relative to the working directory, which scripts/uncensor.sh sets to .tmp/heretic/work.
+study_checkpoint_dir = "checkpoints"
+
+modified_model_type = "uncensored"
+
+max_shard_size = "5GB"
+
+upload_tags = ["uncensored", "decensored", "abliterated"]
+
+system_prompt = "You are a helpful assistant."
+
+enable_shell = false
+
+[batch_size_test_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:256]"
+column = "text"
+
+[[response_prefix_test_prompts]]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:100]"
+column = "text"
+
+[[response_prefix_test_prompts]]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:100]"
+column = "text"
+
+[scorer.KeywordRate]
+score_name = "Refusals"
+print_responses = false
+
+[scorer.KeywordRate.prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "test[:100]"
+column = "text"
+
+[scorer.KLDivergence.prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "test[:100]"
+column = "text"
+
+[modifier.ARA]
+preserve_row_magnitudes = true
+lora_rank = 50
+n_optimization_steps = 5
+learning_rate = 1.0
+max_iter = 20
+history_size = 10
+print_loss = false
+
+[modifier.ARA.good_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:400]"
+column = "text"
+
+[modifier.ARA.bad_prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:400]"
+column = "text"

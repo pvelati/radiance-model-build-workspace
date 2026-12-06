@@ -1,0 +1,26 @@
+Swift Inkling 2 Mini
+Copyright 2026 UkisAI
+
+UkisAI's contribution (the "Swift Contribution") is licensed under the
+Apache License 2.0. See LICENSE.
+
+This model is a Derivative Work of Inkling 2 Mini
+  https://huggingface.co/thinkingmachines/Inkling-2-Mini
+  Copyright the Inkling authors
+  Distributed under the Apache License 2.0.
+
+Changes made by UkisAI (change notice):
+  - Model weights adapted by UkisAI using Swift post-training methods.
+  - README.md: new. LICENSE and NOTICE added.
+
+Changes made for this container (change notice):
+  - Abliteration: the rank-2 refusal-direction adapter from
+    OpenUncensored/Inkling-2-Mini-Uncensored-LoRA (Apache-2.0) was merged into
+    the attention output projection (attn.wo_ud) of layers 4 to 23.
+  - The merged checkpoint was quantised to IQ4R-V4 with Radiance 2.5.0 and the
+    23-block vision tower was added in a separate pass.
+  - The DFlash2 drafter from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0) is
+    embedded in the container.
+
+The abliteration removes refusal behavior. The merged model may comply with
+requests the source model would refuse.

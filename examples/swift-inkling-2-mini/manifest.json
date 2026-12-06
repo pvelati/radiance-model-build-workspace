@@ -1,15 +1,27 @@
 {
   "target": "B",
   "id": "swift-inkling-2-mini-iq4r-v4",
-  "source": "ukisai/Swift-Inkling-2-Mini",
+  "source": "ukisai/Swift-Inkling-2-Mini + OpenUncensored/Inkling-2-Mini-Uncensored-LoRA (merged)",
   "source_revision": "b4c962b25540c023f77ff688919ffd2e454fb62a",
+  "uncensoring": {
+    "method": "abliteration by merging OpenUncensored's rank-2 refusal-direction LoRA into the bf16 checkpoint before conversion",
+    "adapter": "OpenUncensored/Inkling-2-Mini-Uncensored-LoRA",
+    "adapter_revision": "b328f8112173024d0f097aba1ea09e5f475ca7f9",
+    "lora_rank": 2,
+    "lora_alpha": 2,
+    "lora_scaling": 1.0,
+    "targets": "model.llm.layers.{4..23}.attn.wo_ud",
+    "edit": "W' = W - s Q Q^T W, with s = 4.0 on layers 4, 5 and 18 to 23 and s = 2.5 on the loop core (layers 6 to 17)",
+    "merge_check": "all 20 layers patched; maximum absolute weight delta about 0.05 to 0.07; every other tensor unchanged",
+    "caveat": "the adapter was fitted to base Inkling 2 Mini and applied to the Swift fine-tune; no refusal benchmark was run on the merged Swift model"
+  },
   "license": "apache-2.0",
   "license_name": "apache-2.0",
-  "license_notice": "Apache License 2.0. Derivative of thinkingmachines/Inkling-2-Mini (Apache-2.0). Drafter from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0).",
-  "attribution": "UkisAI contribution to Inkling 2 Mini; drafter by incoai.",
+  "license_notice": "Apache License 2.0. Derivative of thinkingmachines/Inkling-2-Mini (Apache-2.0). Drafter from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0). Abliteration adapter from OpenUncensored/Inkling-2-Mini-Uncensored-LoRA (Apache-2.0).",
+  "attribution": "UkisAI contribution to Inkling 2 Mini; drafter by incoai; abliteration adapter by OpenUncensored.",
   "radiance_image": "docker.io/stilldeadcode/radiance:2.5.0",
   "radiance_image_digest": "sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1",
-  "workspace_commit": "6fb3c73",
+  "workspace_commit": "9b1a016",
   "recipe": "inkling2-mini-iq4r-v4.recipe",
   "quantization": "IQ4R-V4: routed experts and drafter attention/gate_up in trellis int4 (tcq16 mad, fwht128); trunk linears, head, token embedding and drafter ffn_down in rotated int8.",
   "calibration": "identity Hessians: the pinned 2.5.0 image cannot serve an int8-expert calibration container and the bf16 calibration container needs two cards; with identity Hessians the GPTQ fit reduces to round-to-nearest",
@@ -17,12 +29,12 @@
   "vision": true,
   "output": "inkling-2-mini-uncensored-iq4r-v4.rad",
   "byte_size": 15496360448,
-  "sha256": "8e97ffcfbf420ef291f6b132dd5f49b8fc1eeaaebd14adcbc1257d7505ae2734",
+  "sha256": "c865c107c20d3fc374b9ad30fe2531ed706e5a311872e331539137e7e3a5dcf7",
   "architecture": "inkling2",
   "context_length": 200000,
   "build_timestamp": "2026-12-05",
-  "build_command": "CALIB=/var/tmp/ink4/calib RADIANCE_PODMAN_GPU=1 ./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini -o out/swift-inkling-2-mini-iq4r-v4.rad --recipe recipes/inkling2-mini-iq4r-v4.recipe --draft-model models/hf/incoai/Inkling-2-Mini-DFlash2 --max-ctx 200000 --gpus 0",
-  "vision_command": "./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini -o out/swift-inkling-2-mini-iq4r-v4-vision.rad --add-vision out/swift-inkling-2-mini-iq4r-v4.rad --max-ctx 200000",
+  "build_command": "CALIB=$PWD/calib/inkling2-mini RADIANCE_PODMAN_GPU=1 ./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini-Uncensored -o out/swift-inkling-2-mini-uncensored-iq4r-v4.rad --recipe recipes/inkling2-mini-iq4r-v4.recipe --draft-model models/hf/incoai/Inkling-2-Mini-DFlash2 --max-ctx 200000 --gpus 0 --no-resume",
+  "vision_command": "./scripts/rad-convert.sh models/hf/ukisai/Swift-Inkling-2-Mini-Uncensored -o out/swift-inkling-2-mini-uncensored-iq4r-v4-vision.rad --add-vision out/swift-inkling-2-mini-uncensored-iq4r-v4.rad",
   "plan": "6920 weights: 6321 quantised by the recipe, 599 kept as the checkpoint holds them; about 13.81 GiB for the text trunk and drafter. The vision pass adds the 23-block bf16 tower.",
   "validation": "rad-info: 14.43 GiB, 7250 weights, 185 metadata keys, architecture inkling2, 24 layers, hidden 2304, 24 heads / 8 KV heads, 200058 tokens, 424413 merges, chat template 6867 bytes",
   "alternatives": [
@@ -35,10 +47,10 @@
     }
   ],
   "limitations": [
-    "Quantised without calibration; the calibration directory was empty, so libquant used RTN.",
+    "Quantised without calibration; the GPTQ fit ran against identity Hessians, so it is round-to-nearest.",
     "The drafter was trained on the base Inkling 2 Mini, so draft acceptance on this fine-tune may be lower.",
-    "Serving was not run on the R9700 in this workspace; the single-card claim rests on the container size and the recipe's one-card profile.",
-    "The source is not formally labeled uncensored; the repository name follows the community convention and the card states the caveat."
+    "The abliteration adapter was fitted to base Inkling 2 Mini; the edit was applied to the Swift fine-tune and its refusal behavior was not re-measured.",
+    "Serving was not run on the R9700 in this workspace; the single-card claim rests on the container size and the recipe's one-card profile."
   ],
-  "local_output": "out/swift-inkling-2-mini-iq4r-v4-vision.rad"
+  "local_output": "out/swift-inkling-2-mini-uncensored-iq4r-v4-vision.rad"
 }

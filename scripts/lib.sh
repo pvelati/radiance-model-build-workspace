@@ -14,7 +14,7 @@ OUT_DIR=${RADIANCE_OUT_DIR:-$WORKSPACE_ROOT/out}
 HF_DIR=${RADIANCE_HF_DIR:-$MODELS_DIR/hf}
 PREBUILT_DIR=${RADIANCE_PREBUILT_DIR:-$MODELS_DIR/prebuilt}
 RECIPES_DIR=${RADIANCE_RECIPES_DIR:-$WORKSPACE_ROOT/recipes}
-RADIANCE_IMAGE=${RADIANCE_IMAGE:-docker.io/stilldeadcode/radiance:2.5.0}
+RADIANCE_IMAGE=${RADIANCE_IMAGE:-docker.io/stilldeadcode/radiance:2.6.0}
 
 rad_die() {
     printf '%s\n' "error: $*" >&2

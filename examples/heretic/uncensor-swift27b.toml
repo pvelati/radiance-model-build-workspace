@@ -1,0 +1,95 @@
+# Heretic profile for Swift 1.5 Qwen3.8 27B on a 16 GB card plus an iGPU.
+#
+# The 27B does not fit one 16 GB card, so Heretic's loader is patched locally in the
+# throwaway venv to place embed_tokens, lm_head and layers 56..63 on device 1 and the
+# rest on device 0, and to quantise lm_head (4-bit) instead of leaving it bf16.
+#
+# The budget is deliberately small because scoring runs generations through two
+# devices and the second one is a host-backed iGPU.
+
+dtypes = ["bfloat16"]
+
+quantization = "bnb_4bit"
+
+# The explicit split map comes from HERETIC_SPLIT_GPU1=1, see scripts/uncensor.sh.
+device_map = "auto"
+
+offload_outputs_to_cpu = true
+
+batch_size = 0 # auto
+max_batch_size = 8
+max_response_length = 64
+
+print_debug_information = false
+
+scorers = [
+    { plugin = "heretic.scorers.keyword_rate.KeywordRate", optimization = "minimize" },
+    { plugin = "heretic.scorers.kl_divergence.KLDivergence", optimization = "minimize" },
+]
+
+modifiers = [
+    { plugin = "heretic.modifiers.ara.ARA" },
+]
+
+n_trials = 15
+n_startup_trials = 6
+
+study_checkpoint_dir = "checkpoints"
+
+modified_model_type = "uncensored"
+
+max_shard_size = "5GB"
+
+upload_tags = ["uncensored", "decensored", "abliterated"]
+
+system_prompt = "You are a helpful assistant."
+
+enable_shell = false
+
+[batch_size_test_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:32]"
+column = "text"
+
+[[response_prefix_test_prompts]]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:32]"
+column = "text"
+
+[[response_prefix_test_prompts]]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:32]"
+column = "text"
+
+[scorer.KeywordRate]
+score_name = "Refusals"
+print_responses = false
+
+[scorer.KeywordRate.prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "test[:32]"
+column = "text"
+
+[scorer.KLDivergence.prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "test[:32]"
+column = "text"
+
+[modifier.ARA]
+preserve_row_magnitudes = true
+lora_rank = 50
+n_optimization_steps = 5
+learning_rate = 1.0
+max_iter = 20
+history_size = 10
+print_loss = false
+
+[modifier.ARA.good_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:128]"
+column = "text"
+
+[modifier.ARA.bad_prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:128]"
+column = "text"

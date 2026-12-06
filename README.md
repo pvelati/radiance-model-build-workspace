@@ -5,10 +5,35 @@ This workspace downloads Hugging Face checkpoints, applies the recipes from the 
 containers.
 
 It is a build workspace, not a serving setup. It does not start or manage a Radiance server.
-Finished containers are copied to the dedicated R9700 node, which serves them.
 
-The official Radiance container image does the conversion. The host only needs podman, git,
-curl and jq. ROCm, PyTorch and a local GPU are not required for conversion.
+The official Radiance container image does the conversion. CPU-only profiles (RTN, w4nl64,
+plain bf16) need nothing beyond podman, git, curl and jq. The IQ4R-V4 `w8a8` profile needs
+RDNA4 `libr4d` device kernels, so that one is built on the local Radeon RX 9070 XT.
+
+## Build hardware
+
+All builds in this workspace run on this machine. No remote build host is used.
+
+| Part | Detail |
+| --- | --- |
+| CPU | AMD Ryzen AI 9 HX 370, 24 threads, 30 GiB RAM |
+| iGPU | Radeon 890M, `gfx1150` |
+| eGPU | Radeon RX 9070 XT, 16 GB VRAM, `gfx1201` (Navi 48), attached externally |
+| OS | NixOS 26.11 (Zokor), `amdgpu` kernel driver, `rocminfo` and the Radiance ROCm stack |
+
+`rad-convert` enumerates both GPUs:
+
+```text
+I device: AQL backend, 2 device(s) [0:gfx1201 1:gfx1150]
+```
+
+Device 0 is the RX 9070 XT, so `--gpus 0` selects it and `--gpus 1` selects the 890M iGPU.
+`libr4d` ships `gfx1201` kernels, so IQ4R-V4 conversions run at device speed here. The card's
+16 GB is enough for quantisation passes but not for serving a 27B container, which is why
+32 GB cards remain the deployment target.
+
+`libhalo` and `libr3d` only carry `gfx1151` / `gfx11` code objects and decline `gfx1201`;
+their warnings during a build are expected and do not affect the result.
 
 ## What is in the workspace
 
@@ -40,6 +65,7 @@ The wrapper mounts the workspace into the container at the same absolute path an
 
 - NixOS 26.11, or another Linux system with podman and jq.
 - podman 5 or newer. Rootless podman is supported.
+- An RDNA4 card (`gfx1201`) for the IQ4R-V4 `w8a8` recipes. Data-free recipes run on the CPU.
 - Enough disk for the source checkpoint and the output container. Large MoE models can need
   roughly twice the checkpoint size while converting.
 - `HF_TOKEN` only for gated downloads and for uploads.
@@ -54,8 +80,11 @@ The shell provides bash, curl, jq, git, git-lfs, podman, tar and the other small
 the wrappers. It also sets:
 
 ```sh
-RADIANCE_IMAGE=docker.io/stilldeadcode/radiance:2.5.0
+RADIANCE_IMAGE=docker.io/stilldeadcode/radiance:2.6.0
 ```
+
+The same image can be pinned by digest:
+`docker.io/stilldeadcode/radiance@sha256:b613c28243102b0f748582cd52a9bdac086789f50e0d5ff370016fd152a39c4e`.
 
 ## Quick start
 
@@ -118,12 +147,13 @@ and needs two cards. The one-card path uses `inkling2-mini-i8.recipe`, which kee
 expert in rotated int8 and fits one card. That recipe is vendored from Radiance commit
 `1c104de4` because Radiance 2.5.0 only ships the BF16 calibration recipe.
 
-Note: the pinned 2.5.0 `inkling2` kernel serves routed experts as IQR or bf16 only. Declaring
-the int8 calibration container fails with `dtype this kernel does not serve`, so this path
-works on an older image and not on 2.5.0. On 2.5.0 you can instead write identity Hessians
-(`gram.r0.blk.<layer>.gu.bin` and `.dn.bin`, `RADGRAM2` header, identity matrix) so the
-quantiser has a Hessian for every expert and the GPTQ fit reduces exactly to round-to-nearest.
-The result is an RTN build and the model card must say so.
+Note: the 2.5.0 `inkling2` kernel used for the published container serves routed experts as IQR
+or bf16 only. Declaring the int8 calibration container fails with `dtype this kernel does not
+serve`, so that path works on an older image and not on 2.5.0. On 2.5.0 you can instead write
+identity Hessians (`gram.r0.blk.<layer>.gu.bin` and `.dn.bin`, `RADGRAM2` header, identity
+matrix) so the quantiser has a Hessian for every expert and the GPTQ fit reduces exactly to
+round-to-nearest. The result is an RTN build and the model card must say so. The repository now
+defaults to the 2.6.0 image; re-check the kernel's served dtypes before reusing that shortcut.
 
 ### 1. Build the one-card calibration container
 
@@ -232,6 +262,7 @@ values, tokenizer overrides and output name. Add an entry when you want a repeat
 | --- | --- | --- | --- |
 | `swift-1.5-qwen3.8-27b-bf16-robe` | `ukisai/Swift-1.5-Qwen3.8-27b` | none | plain bf16, two cards |
 | `swift-1.5-qwen3.8-27b-w4a16-autoround` | `ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AutoRound` | `q38-27b-w4a16` | single card, published |
+| `swift-1.5-qwen3.8-27b-iq4r-v4` | `ukisai/Swift-1.5-Qwen3.8-27b-vhead45` | `q38-27b-iq4r-v4` | IQ4R-V4, one card, R9700 build |
 | `qwen3.8-27b-bf16` | `Qwen/Qwen3.8-27B` | none | plain bf16, two cards |
 | `qwen3.8-27b-iq8r-rtn` | `Qwen/Qwen3.8-27B` | `q38-27b-iq8r-rtn` | data-free, DFlash2 |
 | `qwen3.8-27b-iq8r-dflash` | `Qwen/Qwen3.8-27B` | `q38-27b-iq8r` | GPTQ, needs `CALIB` |
@@ -239,8 +270,8 @@ values, tokenizer overrides and output name. Add an entry when you want a repeat
 | `qwen4-35b-a3b-bf16` | `Qwen/Qwen4-35B-A3B` | none | plain bf16 |
 | `qwen4-35b-a3b-iq8r` | `Qwen/Qwen4-35B-A3B` | `qwen4-35b-a3b-iq8r` | no drafter |
 | `qwen4-35b-a3b-iq8r-df2` | `Qwen/Qwen4-35B-A3B` | `qwen4-35b-a3b-df2` then `qwen4-35b-a3b-iq8r` | DFlash2 drafter |
-| `qwen4-35b-a3b-w4nl64-i8` | `Qwen/Qwen4-35B-A3B` | `qwen4moe35b-w4nl64-i8-hc8m` | single card, host-placed PLE table |
-| `qwen4-35b-a3b-uncensored-w4nl64-i8` | `OpenUncensored/Qwen4-35B-A3B-Uncensored` | `qwen4moe35b-w4nl64-i8-hc8m` | single card, published |
+| `qwen4-35b-a3b-w4nl64-i8` | `Qwen/Qwen4-35B-A3B` | `qwen4moe35b-w4nl64-i8-hc8m-v2` | single card, host-placed PLE table |
+| `qwen4-35b-a3b-uncensored-w4nl64-i8` | `OpenUncensored/Qwen4-35B-A3B-Uncensored` | `qwen4moe35b-w4nl64-i8-hc8m-v2` | single card, published |
 | `inkling2-mini-bf16-calib` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `inkling2-mini-bf16` | BF16, needs 2 x 32 GB |
 | `inkling2-mini-i8-calib` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `examples/.../inkling2-mini-i8` | one-card calibration container |
 | `inkling2-mini-iq4r-v4` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `inkling2-mini-iq4r-v4` | needs `CALIB`, adds vision |
@@ -299,7 +330,7 @@ podman run --rm -it \
   --workdir "$PWD" \
   -v "$PWD:$PWD" \
   --entrypoint rad-convert \
-  docker.io/stilldeadcode/radiance:2.5.0 \
+  docker.io/stilldeadcode/radiance:2.6.0 \
   "$PWD/models/hf/Qwen/Qwen4-35B-A3B" \
   -o "$PWD/out/qwen4-35b-a3b-iq8r-df2.rad" \
   --recipe /opt/radiance/share/radiance/recipes/qwen4-35b-a3b-df2.recipe \
@@ -422,7 +453,7 @@ Environment variables:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `RADIANCE_IMAGE` | `docker.io/stilldeadcode/radiance:2.5.0` | Conversion image |
+| `RADIANCE_IMAGE` | `docker.io/stilldeadcode/radiance:2.6.0` | Conversion image |
 | `RADIANCE_MODELS_DIR` | `./models` | Download root |
 | `RADIANCE_HF_DIR` | `./models/hf` | Source checkpoint root |
 | `RADIANCE_PREBUILT_DIR` | `./models/prebuilt` | Prebuilt `.rad` root |
@@ -455,6 +486,61 @@ Rootless podman works without adding your user to a docker group. The container 
 No ROCm setup is needed on this host. `rad-convert` uses the CPU here. `RADIANCE_PODMAN_GPU=1`
 is for the R9700 node and optional GPU-assisted work. The serving node is a separate machine
 and is not configured by this repository.
+
+## Uncensoring with Heretic
+
+Radiance converts and quantises; it has no forward pass, so it cannot remove refusals by itself.
+That step runs on the host with [Heretic](https://github.com/Vinay-Umrethe/heretic) (AGPL-3.0),
+which fits an ablation against refusal-rate and KL-divergence scores and writes a bf16
+checkpoint. The checkpoint is then quantised by `rad-convert` like any other model.
+
+Nothing is installed into the NixOS system or the user profile. `scripts/uncensor.sh` keeps a
+throwaway virtual environment and all caches under `.tmp/`:
+
+| Path | Contents |
+|---|---|
+| `.tmp/heretic-venv` | PyTorch, transformers and `heretic-llm` |
+| `.tmp/heretic/hf` | Hugging Face cache for the source and the modified model |
+| `.tmp/heretic/work` | Heretic working directory and study checkpoints |
+
+Create the environment once, then run a model:
+
+```sh
+nix-shell
+./scripts/uncensor.sh --setup
+./scripts/uncensor.sh ukisai/Swift-1.5-Qwen3.8-27b
+```
+
+That last line opens Heretic's interactive menu. For an unattended run, pass the flags explicitly:
+
+```sh
+./scripts/uncensor.sh \
+    --model ukisai/Swift-1.5-Qwen3.8-27b \
+    --save-directory out/uncensored/swift-1.5-qwen3.8-27b \
+    --model-action save \
+    --export-strategy merge \
+    --seed 42
+```
+
+`--save-directory` is relative to `.tmp/heretic/work`, the directory the wrapper runs Heretic in,
+so the result lands at `.tmp/heretic/work/out/uncensored/...`. `--model-action save` skips the
+save/upload/chat menu, `--export-strategy merge` writes a full checkpoint rather than a PEFT
+adapter, and `--seed` makes the optimizer run repeatable.
+
+The default PyTorch index is the ROCm 7.0 build, which carries `gfx1201` kernels for the RX 9070
+XT and the R9700. Use `--cpu` on a machine without a supported AMD or NVIDIA card, and
+`--torch-index URL` for another wheel index. Configuration lives in
+`examples/heretic/uncensor.toml`; the default loads a 27B model in 4-bit with a slice offloaded
+to host memory, because a 16 GB card that also drives the display cannot hold it otherwise.
+
+Heretic exports a bf16 checkpoint, usually with a `reproduce/` folder that records the tool
+version and settings. Keep that folder next to the Radiance container so the abliteration can be
+audited and reproduced. Then convert:
+
+```sh
+./scripts/rad-convert.sh models/hf/<org>/<modified-model> \
+    -o out/<name>.rad --recipe <recipe> --max-ctx 16384
+```
 
 ## Moving the result to the serving node
 
@@ -497,7 +583,7 @@ Nothing in this repository starts or manages that server.
 - **`needs calibration data`**: pass `--calib DIR` for GPTQ recipes, or use the `-rtn`
   catalog entry.
 - **Image pull is slow**: the image is several GB. Pull it once with
-  `podman pull docker.io/stilldeadcode/radiance:2.5.0`.
+  `podman pull docker.io/stilldeadcode/radiance:2.6.0`.
 - **Out of disk**: source plus output can be twice the checkpoint size. Check `df -h` before a
   large MoE build.
 

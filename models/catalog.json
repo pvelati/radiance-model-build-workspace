@@ -1,1 +1,234 @@
-{"version":1,"models":[{"id":"swift-1.5-qwen3.8-27b-bf16-robe","description":"Swift 1.5 Qwen3.8-27B, bf16 (plain candidate that converts cleanly)","source":"ukisai/Swift-1.5-Qwen3.8-27b","recipes":[],"output":"swift-1.5-qwen3.8-27b-bf16-robe.rad","notes":"Plain bf16 candidate (no recipe). Quark-FP8-dynamic-AMD candidate fails under plain Radiance 2.5.0 (quantisation quark cannot be imported); plain bf16 is the working Target A answer."},{"id":"swift-1.5-qwen3.8-27b-w4a16-autoround","description":"Swift 1.5 Qwen3.8-27B W4A16 AutoRound, single 32 GB card","source":"ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AutoRound","recipes":["q38-27b-w4a16.recipe"],"output":"swift-1.5-qwen3.8-27b-w4a16.rad","notes":"Imports the release own 4-bit weights (group 128). 17.4 GiB, tp: 1 on one 32 GB card. Served by qwen35_fp8 (w4a16_asym)."},{"id":"qwen3.8-27b-bf16","description":"Qwen3.8-27B, bf16 (plain conversion)","source":"Qwen/Qwen3.8-27B","recipes":[],"output":"qwen3.8-27b-bf16.rad","notes":"Plain bf16, no recipe. About 51 GiB, needs two 32 GB cards."},{"id":"qwen3.8-27b-iq8r-rtn","description":"Qwen3.8-27B IQ8R RTN with DFlash2 (no calibration)","source":"Qwen/Qwen3.8-27B","draft":"z-lab/Qwen3.8-27B-DFlash2","recipes":["q38-27b-iq8r-rtn.recipe"],"set":{"quantization_config.quant_method":"w8a8","quantization_config.fmt":"fwht128"},"output":"qwen3.8-27b-iq8r-rtn.rad"},{"id":"qwen3.8-27b-iq8r-dflash","description":"Qwen3.8-27B IQ8R GPTQ with DFlash2","source":"Qwen/Qwen3.8-27B","draft":"z-lab/Qwen3.8-27B-DFlash2","recipes":["q38-27b-iq8r.recipe"],"set":{"quantization_config.quant_method":"w8a8","quantization_config.fmt":"fwht128"},"output":"qwen3.8-27b-iq8r-dflash.rad","requires_calib":true,"notes":"Set CALIB=DIR or pass --calib DIR; use the -rtn entry for a data-free build."},{"id":"embeddinggemma-2-bf16","description":"Google EmbeddingGemma 2, BF16","source":"google/embeddinggemma-2","recipes":[],"output":"embeddinggemma-2-bf16.rad","notes":"Multimodal embedding model (text, image, video, audio); no upstream recipe."},{"id":"qwen4-35b-a3b-bf16","description":"Qwen4-35B-A3B, bf16 (single R9700, tp: 1)","source":"Qwen/Qwen4-35B-A3B","recipes":[],"output":"qwen4-35b-a3b-bf16.rad","notes":"Direct bf16 conversion, no recipe. One 32 GB R9700, tp: 1. IQ8R and IQR-V4 both need more kernels/device support in this environment; bf16 is the cleanest working single-card answer."},{"id":"qwen4-35b-a3b-iq8r","description":"Qwen4-35B-A3B, data-free IQ8R","source":"Qwen/Qwen4-35B-A3B","recipes":["qwen4-35b-a3b-iq8r.recipe"],"output":"qwen4-35b-a3b-iq8r.rad"},{"id":"qwen4-35b-a3b-iq8r-df2","description":"Qwen4-35B-A3B IQ8R with the RadixArk DFlash2 drafter","source":"Qwen/Qwen4-35B-A3B","draft":"RadixArk/Qwen4-35B-A3B-Dflash2","recipes":["qwen4-35b-a3b-df2.recipe","qwen4-35b-a3b-iq8r.recipe"],"tokenizer":"tokenizer-compat/tokenizer.json","chat_template":"tokenizer-compat/chat_template.jinja","output":"qwen4-35b-a3b-iq8r-df2.rad"},{"id":"qwen4-35b-a3b-w4nl64-i8","description":"Qwen4-35B-A3B W4NL64 experts + int8 trunk, single R9700","source":"Qwen/Qwen4-35B-A3B","recipes":["qwen4moe35b-w4nl64-i8-hc8m.recipe"],"output":"qwen4-35b-a3b-w4nl64-i8.rad","notes":"Data-free pass 1: w4nl64 routed experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed (ngram-placement), leaving about 20 GiB of VRAM, tp: 1 on one 32 GB card."},{"id":"qwen4-35b-a3b-uncensored-w4nl64-i8","description":"Qwen4-35B-A3B Uncensored W4NL64-I8, single R9700","source":"OpenUncensored/Qwen4-35B-A3B-Uncensored","recipes":["qwen4moe35b-w4nl64-i8-hc8m.recipe"],"output":"qwen4-35b-a3b-uncensored-w4nl64-i8.rad","notes":"Directional-ablation fine-tune of Qwen/Qwen4-35B-A3B (78 tensors in layers 8 to 33). Data-free w4nl64 experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed, leaving about 20 GiB of VRAM at tp: 1 on one 32 GB card."},{"id":"inkling2-mini-bf16-calib","description":"Inkling 2 Mini Uncensored BF16 calibration container","source":"OpenUncensored/Inkling-2-Mini-Uncensored","recipes":["inkling2-mini-bf16.recipe"],"output":"inkling2-mini-bf16.rad","notes":"Build this first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians."},{"id":"inkling2-mini-i8-calib","description":"Inkling 2 Mini Uncensored, every routed expert in rotated int8 (one-card calibration container)","source":"OpenUncensored/Inkling-2-Mini-Uncensored","recipes":["examples/inkling-2-mini-uncensored/recipes/inkling2-mini-i8.recipe"],"output":"inkling2-mini-i8.rad","notes":"Use this on a single 32 GiB card (tp: 1). Build it first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians. The BF16 entry needs about 53 GiB and two cards."},{"id":"inkling2-mini-iq4r-v4","description":"Inkling 2 Mini Uncensored IQ4R-V4 with DFlash2 and vision","source":"OpenUncensored/Inkling-2-Mini-Uncensored","draft":"incoai/Inkling-2-Mini-DFlash2","recipes":["inkling2-mini-iq4r-v4.recipe"],"args":["--max-ctx","200000"],"output":"inkling-2-mini-uncensored-iq4r-v4.rad","requires_calib":true,"add_vision":true,"notes":"Needs the calib/ directory recorded from inkling2-mini-i8-calib on one card (or inkling2-mini-bf16-calib on two)."},{"id":"swift-inkling-2-mini-bf16","description":"Swift Inkling 2 Mini, bf16 (direct conversion)","source":"ukisai/Swift-Inkling-2-Mini","recipes":[],"output":"swift-inkling-2-mini.rad","notes":"Direct bf16 conversion, no recipe. 48.57 GiB; needs two cards at tp: 2. Low over-refusal; 58.6% fewer thinking tokens, <1% loss vs base. No drafter pinned; vision included."},{"id":"swift-inkling-2-mini-iq4r-v4","description":"Swift Inkling 2 Mini with DFlash2 drafter and vision, IQ4R-V4 (one-card profile)","source":"ukisai/Swift-Inkling-2-Mini","recipes":["inkling2-mini-iq4r-v4.recipe"],"output":"swift-inkling-2-mini-iq4r-v4.rad","requires_calib":true,"notes":"Uses incoai/Inkling-2-Mini-DFlash2 (max_spec 7) and adds the 23-block vision tower. The recipe calls for Hessians in /var/tmp/ink4/calib; this build ran with an empty dir and fell back to RTN. One-card at tp: 1.","draft":"incoai/Inkling-2-Mini-DFlash2"},{"id":"qwen-image-2.1-bf16","description":"Qwen-Image 2.1 and 2.1-Turbo at checkpoint precision","source":"Qwen/Qwen-Image-2.1","recipes":["qwen-image-2.1-bf16.recipe"],"output":"qwen-image-2.1-bf16.rad","notes":"The same recipe serves Qwen-Image 2.1 and 2.1-Turbo; the text encoder and DiT stay bf16."},{"id":"qwen-image-2.1-iq8r","description":"Qwen-Image 2.1 text-to-image and image editing, IQ8R","source":"Qwen/Qwen-Image-2.1","recipes":["qwen-image-2.1-iq8r.recipe"],"output":"qwen-image-2.1-iq8r.rad"},{"id":"qwen-image-2.1-turbo-bf16","description":"Qwen-Image 2.1 Turbo, bf16","source":"Qwen/Qwen-Image-2.1-Turbo","recipes":["qwen-image-2.1-bf16.recipe"],"output":"qwen-image-2.1-turbo-bf16.rad","notes":"Turbo variant of Qwen-Image 2.1; same architecture, fewer sampling steps."},{"id":"qwen-image-2.1-turbo-iq8r","description":"Qwen-Image 2.1 Turbo, IQ8R","source":"Qwen/Qwen-Image-2.1-Turbo","recipes":["qwen-image-2.1-iq8r.recipe"],"output":"qwen-image-2.1-turbo-iq8r.rad","notes":"Turbo variant of Qwen-Image 2.1 with rotated int8 weights."}]}
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "swift-1.5-qwen3.8-27b-bf16-robe",
+      "description": "Swift 1.5 Qwen3.8-27B, bf16 (plain candidate that converts cleanly)",
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b",
+      "recipes": [],
+      "output": "swift-1.5-qwen3.8-27b-bf16-robe.rad",
+      "notes": "Plain bf16 candidate (no recipe). Quark-FP8-dynamic-AMD candidate fails under plain Radiance 2.5.0 (quantisation quark cannot be imported); plain bf16 is the working Target A answer."
+    },
+    {
+      "id": "swift-1.5-qwen3.8-27b-w4a16-autoround",
+      "description": "Swift 1.5 Qwen3.8-27B W4A16 AutoRound, single 32 GB card",
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b-W4A16-AutoRound",
+      "recipes": [
+        "q38-27b-w4a16.recipe"
+      ],
+      "output": "swift-1.5-qwen3.8-27b-w4a16.rad",
+      "notes": "Imports the release own 4-bit weights (group 128). 17.4 GiB, tp: 1 on one 32 GB card. Served by qwen35_fp8 (w4a16_asym)."
+    },
+    {
+      "id": "swift-1.5-qwen3.8-27b-iq4r-v4",
+      "description": "Swift 1.5 Qwen3.8-27B IQ4R-V4 (blocked before the uncensoring step)",
+      "source": "ukisai/Swift-1.5-Qwen3.8-27b-vhead45",
+      "recipes": [
+        "q38-27b-iq4r-v4.recipe"
+      ],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "args": [
+        "--max-ctx",
+        "16384"
+      ],
+      "output": "swift-1.5-qwen3.8-27b-iq4r-v4.rad",
+      "requires_gpu": true,
+      "notes": "The IQ4R-V4 quantisation recipe is here for a machine with a bigger card, but the uncensored build never ran: Heretic cannot load the 27.8B multimodal checkpoint on one 16 GB card (about 14.7 GiB of 4-bit weights including the head against about 15.3 GiB free), and a split across the discrete card and the iGPU fails in its loader with 'Expected all tensors to be on the same device'. Host memory was fixed by forcing the pread loader. No container is published from this entry."
+    },
+    {
+      "id": "qwen3.8-27b-bf16",
+      "description": "Qwen3.8-27B, bf16 (plain conversion)",
+      "source": "Qwen/Qwen3.8-27B",
+      "recipes": [],
+      "output": "qwen3.8-27b-bf16.rad",
+      "notes": "Plain bf16, no recipe. About 51 GiB, needs two 32 GB cards."
+    },
+    {
+      "id": "qwen3.8-27b-iq8r-rtn",
+      "description": "Qwen3.8-27B IQ8R RTN with DFlash2 (no calibration)",
+      "source": "Qwen/Qwen3.8-27B",
+      "draft": "z-lab/Qwen3.8-27B-DFlash2",
+      "recipes": [
+        "q38-27b-iq8r-rtn.recipe"
+      ],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "output": "qwen3.8-27b-iq8r-rtn.rad"
+    },
+    {
+      "id": "qwen3.8-27b-iq8r-dflash",
+      "description": "Qwen3.8-27B IQ8R GPTQ with DFlash2",
+      "source": "Qwen/Qwen3.8-27B",
+      "draft": "z-lab/Qwen3.8-27B-DFlash2",
+      "recipes": [
+        "q38-27b-iq8r.recipe"
+      ],
+      "set": {
+        "quantization_config.quant_method": "w8a8",
+        "quantization_config.fmt": "fwht128"
+      },
+      "output": "qwen3.8-27b-iq8r-dflash.rad",
+      "requires_calib": true,
+      "notes": "Set CALIB=DIR or pass --calib DIR; use the -rtn entry for a data-free build."
+    },
+    {
+      "id": "embeddinggemma-2-bf16",
+      "description": "Google EmbeddingGemma 2, BF16",
+      "source": "google/embeddinggemma-2",
+      "recipes": [],
+      "output": "embeddinggemma-2-bf16.rad",
+      "notes": "Multimodal embedding model (text, image, video, audio); no upstream recipe."
+    },
+    {
+      "id": "qwen4-35b-a3b-bf16",
+      "description": "Qwen4-35B-A3B, bf16 (single R9700, tp: 1)",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "recipes": [],
+      "output": "qwen4-35b-a3b-bf16.rad",
+      "notes": "Direct bf16 conversion, no recipe. One 32 GB R9700, tp: 1. IQ8R and IQR-V4 both need more kernels/device support in this environment; bf16 is the cleanest working single-card answer."
+    },
+    {
+      "id": "qwen4-35b-a3b-iq8r",
+      "description": "Qwen4-35B-A3B, data-free IQ8R",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "recipes": [
+        "qwen4-35b-a3b-iq8r.recipe"
+      ],
+      "output": "qwen4-35b-a3b-iq8r.rad"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq8r-df2",
+      "description": "Qwen4-35B-A3B IQ8R with the RadixArk DFlash2 drafter",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "draft": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "recipes": [
+        "qwen4-35b-a3b-df2.recipe",
+        "qwen4-35b-a3b-iq8r.recipe"
+      ],
+      "tokenizer": "tokenizer-compat/tokenizer.json",
+      "chat_template": "tokenizer-compat/chat_template.jinja",
+      "output": "qwen4-35b-a3b-iq8r-df2.rad"
+    },
+    {
+      "id": "qwen4-35b-a3b-w4nl64-i8",
+      "description": "Qwen4-35B-A3B W4NL64 experts + int8 trunk, single R9700",
+      "source": "Qwen/Qwen4-35B-A3B",
+      "recipes": [
+        "qwen4moe35b-w4nl64-i8-hc8m-v2.recipe"
+      ],
+      "output": "qwen4-35b-a3b-w4nl64-i8.rad",
+      "notes": "Data-free pass 1 for the bf16 release (v2 recipe): w4nl64 routed experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed (ngram-placement), leaving about 20 GiB of VRAM, tp: 1 on one 32 GB card."
+    },
+    {
+      "id": "qwen4-35b-a3b-uncensored-w4nl64-i8",
+      "description": "Qwen4-35B-A3B Uncensored W4NL64-I8, single R9700",
+      "source": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+      "recipes": [
+        "qwen4moe35b-w4nl64-i8-hc8m-v2.recipe"
+      ],
+      "output": "qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad",
+      "notes": "Directional-ablation fine-tune of Qwen/Qwen4-35B-A3B (78 tensors in layers 8 to 33). Rebuilt with Radiance 2.6.0 and the v2 recipe for the bf16 release: data-free w4nl64 experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed, leaving about 20 GiB of VRAM at tp: 1 on one 32 GB card. RTN-equivalent; no calibrated GPTQ pass."
+    },
+    {
+      "id": "inkling2-mini-bf16-calib",
+      "description": "Inkling 2 Mini Uncensored BF16 calibration container",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "recipes": [
+        "inkling2-mini-bf16.recipe"
+      ],
+      "output": "inkling2-mini-bf16.rad",
+      "notes": "Build this first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians."
+    },
+    {
+      "id": "inkling2-mini-i8-calib",
+      "description": "Inkling 2 Mini Uncensored, every routed expert in rotated int8 (one-card calibration container)",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "recipes": [
+        "examples/inkling-2-mini-uncensored/recipes/inkling2-mini-i8.recipe"
+      ],
+      "output": "inkling2-mini-i8.rad",
+      "notes": "Use this on a single 32 GiB card (tp: 1). Build it first, then serve it with examples/inkling-2-mini-uncensored/calib.yaml to record the Hessians. The BF16 entry needs about 53 GiB and two cards."
+    },
+    {
+      "id": "inkling2-mini-iq4r-v4",
+      "description": "Inkling 2 Mini Uncensored IQ4R-V4 with DFlash2 and vision",
+      "source": "OpenUncensored/Inkling-2-Mini-Uncensored",
+      "draft": "incoai/Inkling-2-Mini-DFlash2",
+      "recipes": [
+        "inkling2-mini-iq4r-v4.recipe"
+      ],
+      "args": [
+        "--max-ctx",
+        "200000"
+      ],
+      "output": "inkling-2-mini-uncensored-iq4r-v4.rad",
+      "requires_calib": true,
+      "add_vision": true,
+      "notes": "Needs the calib/ directory recorded from inkling2-mini-i8-calib on one card (or inkling2-mini-bf16-calib on two)."
+    },
+    {
+      "id": "swift-inkling-2-mini-bf16",
+      "description": "Swift Inkling 2 Mini, bf16 (direct conversion)",
+      "source": "ukisai/Swift-Inkling-2-Mini",
+      "recipes": [],
+      "output": "swift-inkling-2-mini.rad",
+      "notes": "Direct bf16 conversion, no recipe. 48.57 GiB; needs two cards at tp: 2. Low over-refusal; 58.6% fewer thinking tokens, <1% loss vs base. No drafter pinned; vision included."
+    },
+    {
+      "id": "swift-inkling-2-mini-iq4r-v4",
+      "description": "Swift Inkling 2 Mini with DFlash2 drafter and vision, IQ4R-V4 (one-card profile)",
+      "source": "ukisai/Swift-Inkling-2-Mini",
+      "recipes": [
+        "inkling2-mini-iq4r-v4.recipe"
+      ],
+      "output": "swift-inkling-2-mini-iq4r-v4.rad",
+      "requires_calib": true,
+      "notes": "Uses incoai/Inkling-2-Mini-DFlash2 (max_spec 7) and adds the 23-block vision tower. The recipe calls for Hessians in /var/tmp/ink4/calib; this build ran with an empty dir and fell back to RTN. One-card at tp: 1.",
+      "draft": "incoai/Inkling-2-Mini-DFlash2"
+    },
+    {
+      "id": "qwen-image-2.1-bf16",
+      "description": "Qwen-Image 2.1 and 2.1-Turbo at checkpoint precision",
+      "source": "Qwen/Qwen-Image-2.1",
+      "recipes": [
+        "qwen-image-2.1-bf16.recipe"
+      ],
+      "output": "qwen-image-2.1-bf16.rad",
+      "notes": "The same recipe serves Qwen-Image 2.1 and 2.1-Turbo; the text encoder and DiT stay bf16."
+    },
+    {
+      "id": "qwen-image-2.1-iq8r",
+      "description": "Qwen-Image 2.1 text-to-image and image editing, IQ8R",
+      "source": "Qwen/Qwen-Image-2.1",
+      "recipes": [
+        "qwen-image-2.1-iq8r.recipe"
+      ],
+      "output": "qwen-image-2.1-iq8r.rad"
+    },
+    {
+      "id": "qwen-image-2.1-turbo-bf16",
+      "description": "Qwen-Image 2.1 Turbo, bf16",
+      "source": "Qwen/Qwen-Image-2.1-Turbo",
+      "recipes": [
+        "qwen-image-2.1-bf16.recipe"
+      ],
+      "output": "qwen-image-2.1-turbo-bf16.rad",
+      "notes": "Turbo variant of Qwen-Image 2.1; same architecture, fewer sampling steps."
+    },
+    {
+      "id": "qwen-image-2.1-turbo-iq8r",
+      "description": "Qwen-Image 2.1 Turbo, IQ8R",
+      "source": "Qwen/Qwen-Image-2.1-Turbo",
+      "recipes": [
+        "qwen-image-2.1-iq8r.recipe"
+      ],
+      "output": "qwen-image-2.1-turbo-iq8r.rad",
+      "notes": "Turbo variant of Qwen-Image 2.1 with rotated int8 weights."
+    }
+  ]
+}
