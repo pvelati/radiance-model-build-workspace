@@ -42,7 +42,7 @@ fit 16 GB.
 |---|---|---|---|---|---|---|---|
 | A, Swift 1.5 Qwen3.8 27B Uncensored IQ4R-V4 | `0c7d5ed449852ba62df1365e38513c9d18498b28` (Swift 1.5 27B, vhead45 split) | None. The uncensoring step cannot run on the available hardware | Not applicable | Blocked: the 27.8B checkpoint does not fit one 16 GB card in 4-bit, and Heretic rejects a CPU or multi-device load | `pvelati/Swift-1.5-Qwen3.8-27b-Uncensored-IQ4R-V4` | public | BLOCKED |
 | B, Swift Inkling 2 Mini | `b4c962b25540c023f77ff688919ffd2e454fb62a` | `out/swift-inkling-2-mini-uncensored-iq4r-v4-vision.rad`, IQ4R-V4 with DFlash2 and vision, 14.43 GiB | VALIDATED (rad-info 14.43 GiB, 7250 weights, 185 metadata keys, SHA-256 `c865c107...`); no live serving run | 14.43 GiB container, one card at `tp: 1`; bf16 is 48.57 GiB and needs two cards | `pvelati/Swift-Inkling-2-Mini-Uncensored-IQ4R-V4` | public | PUBLISHED_PUBLIC |
-| C, Qwen4 35B-A3B Uncensored W4NL64-I8 | `0b86787a3396095bc19ab2746ac58040ee53cc01` | `out/qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad`, w4nl64 v2 recipe on 2.6.0, 39.24 GiB, 22,149 weights | VALIDATED (rad-info 39.24 GiB, 184 metadata keys, 248077 tokens, chat template 11895 bytes, SHA-256 `8dd7cb27...`); no live serving run | One 262k sequence is about 25 GiB and fits; 4 x 262k may exceed 32 GB; PLE table host-placed | `pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8` | public | PUBLISHED_PUBLIC |
+| C, Qwen4 35B-A3B Uncensored W4NL64-I8 | `0b86787a3396095bc19ab2746ac58040ee53cc01` | `out/qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad`, w4nl64, 39.24 GiB, 22,149 weights | VALIDATED (rad-info, SHA-256 `8dd7cb27...`); no live serving run | One 262k sequence is about 25 GiB and fits; PLE table host-placed | Repository deleted, superseded by Target D | n/a | WITHDRAWN |
 | D, Qwen4 35B-A3B Uncensored IQR-V4 with DFlash2 | `0b86787a3396095bc19ab2746ac58040ee53cc01` | `out/qwen4-35b-a3b-uncensored-iqr-v4.rad`, 84-rule IQ4R-V4 recipe with the RadixArk DFlash2 drafter and the bf16 vision tower, 40.52 GiB, 21,685 weights | VALIDATED (rad-info 40.52 GiB, 239 metadata keys, 248077 tokens, `qwen4exp`, SHA-256 `eeb812be...`); no live serving run | One 262144-token sequence with the PLE table on disk leaves about 21.5 GiB of weights in VRAM; the container declares 262144 context, not 1M | `pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4` | public | PUBLISHED_PUBLIC |
 
 ## Target A, Swift 1.5 Qwen3.8 27B, Uncensored IQ4R-V4 (BLOCKED)
@@ -103,9 +103,9 @@ fit 16 GB.
   refusals on the base Inkling model, not on this Swift derivative, so the
   card states the base result and claims nothing more.
 - **Drafter:** `incoai/Inkling-2-Mini-DFlash2`, revision
-  `4f9088ea66c21f2b99ed657d1941c306b03e84d2`, the same DFlash2 drafter as the
-  reference `pvelati/Inkling-2-Mini-Uncensored-IQ4R-V4` repository. The
-  container declares `max_spec 7`, the only depth this drafter serves.
+  `4f9088ea66c21f2b99ed657d1941c306b03e84d2`, the same DFlash2 drafter used by
+  the earlier non-Swift Inkling build, which was withdrawn with its repository.
+  The container declares `max_spec 7`, the only depth this drafter serves.
 - **Build:** `out/swift-inkling-2-mini-uncensored-iq4r-v4.rad` with
   `recipes/inkling2-mini-iq4r-v4.recipe`,
   `CALIB=calib/inkling2-mini --draft-model
@@ -197,11 +197,13 @@ fit 16 GB.
 - **References:** `StillDeadcode/qwen4-35b-a3b-iq8r-rtn` is a two-card IQ8R
   reference; `StillDeadcode/qwen3.8-27b-iqr-v4` is the single-card IQR-V4
   reference.
-- **Upload state:** the repository is
-  `pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8` (public). The base-model `.rad`
-  was deleted. The uncensored `.rad` is committed (`af3d837c`,
-  42,136,600,576 bytes), with README `d7181dc3` and manifest `1840279d`. The
-  repository tree shows the container at its full size.
+- **Upload state:** withdrawn. The repository
+  `pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8` was deleted on request on
+  2026-12-06, after Target D published a better container from the same
+  uncensored source. The commits listed in earlier revisions of this report no
+  longer resolve. The container is still on disk at
+  `out/qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad`, 42,136,600,576 bytes, SHA-256
+  `8dd7cb274d2a9fd63d42e7666765d8aa6287d219a00d080126ca8a088dc0e0d6`.
 
 ## Target D, Qwen4 35B-A3B Uncensored IQR-V4 with DFlash2 (Apache-2.0)
 
@@ -303,5 +305,4 @@ fit 16 GB.
 
 - https://huggingface.co/pvelati/Swift-1.5-Qwen3.8-27b-Uncensored-IQ4R-V4 (public)
 - https://huggingface.co/pvelati/Swift-Inkling-2-Mini-Uncensored-IQ4R-V4 (public)
-- https://huggingface.co/pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8 (public)
 - https://huggingface.co/pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4 (public)

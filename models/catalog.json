@@ -132,7 +132,8 @@
         "qwen4moe35b-w4nl64-i8-hc8m-v2.recipe"
       ],
       "output": "qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad",
-      "notes": "Directional-ablation fine-tune of Qwen/Qwen4-35B-A3B (78 tensors in layers 8 to 33). Rebuilt with Radiance 2.6.0 and the v2 recipe for the bf16 release: data-free w4nl64 experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed, leaving about 20 GiB of VRAM at tp: 1 on one 32 GB card. RTN-equivalent; no calibrated GPTQ pass."
+      "notes": "Directional-ablation fine-tune of Qwen/Qwen4-35B-A3B (78 tensors in layers 8 to 33). Rebuilt with Radiance 2.6.0 and the v2 recipe for the bf16 release: data-free w4nl64 experts, int8 trunk, E4M3 PLE table. About 39 GiB on disk; the 19 GiB PLE table can be host-placed, leaving about 20 GiB of VRAM at tp: 1 on one 32 GB card. RTN-equivalent; no calibrated GPTQ pass. The published repository was deleted on request on 2026-12-06; the IQR-V4 build from the same source supersedes it.",
+      "status": "withdrawn"
     },
     {
       "id": "inkling2-mini-bf16-calib",

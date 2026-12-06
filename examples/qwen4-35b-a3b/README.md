@@ -21,6 +21,12 @@ tags:
 
 # Qwen4 35B-A3B Uncensored, W4NL64-I8 (Radiance 2.6.0)
 
+**This repository was withdrawn on 2026-12-06.** It is kept here as the source
+of the container and as a record. The published artifact is superseded by
+`pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4`, built from the same uncensored
+checkpoint with the official StillDeadcode IQ4R-V4 recipe and the DFlash2
+drafter.
+
 This repository contains a Radiance 2.6.0 container for
 [OpenUncensored/Qwen4-35B-A3B-Uncensored](https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored),
 a directional-ablation fine-tune of

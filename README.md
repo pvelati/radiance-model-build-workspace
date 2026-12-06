@@ -271,7 +271,7 @@ values, tokenizer overrides and output name. Add an entry when you want a repeat
 | `qwen4-35b-a3b-iq8r` | `Qwen/Qwen4-35B-A3B` | `qwen4-35b-a3b-iq8r` | no drafter |
 | `qwen4-35b-a3b-iq8r-df2` | `Qwen/Qwen4-35B-A3B` | `qwen4-35b-a3b-df2` then `qwen4-35b-a3b-iq8r` | DFlash2 drafter |
 | `qwen4-35b-a3b-w4nl64-i8` | `Qwen/Qwen4-35B-A3B` | `qwen4moe35b-w4nl64-i8-hc8m-v2` | single card, host-placed PLE table |
-| `qwen4-35b-a3b-uncensored-w4nl64-i8` | `OpenUncensored/Qwen4-35B-A3B-Uncensored` | `qwen4moe35b-w4nl64-i8-hc8m-v2` | single card, published |
+| `qwen4-35b-a3b-uncensored-w4nl64-i8` | `OpenUncensored/Qwen4-35B-A3B-Uncensored` | `qwen4moe35b-w4nl64-i8-hc8m-v2` | single card, repository withdrawn, superseded by the IQR-V4 build |
 | `qwen4-35b-a3b-uncensored-iqr-v4` | `OpenUncensored/Qwen4-35B-A3B-Uncensored` | `qwen4-35b-a3b-iq4r-v4-df2` | single card, published, RTN-equivalent |
 | `inkling2-mini-bf16-calib` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `inkling2-mini-bf16` | BF16, needs 2 x 32 GB |
 | `inkling2-mini-i8-calib` | `OpenUncensored/Inkling-2-Mini-Uncensored` | `examples/.../inkling2-mini-i8` | one-card calibration container |
