@@ -229,6 +229,16 @@
       ],
       "output": "qwen-image-2.1-turbo-iq8r.rad",
       "notes": "Turbo variant of Qwen-Image 2.1 with rotated int8 weights."
+    },
+    {
+      "id": "qwen4-35b-a3b-uncensored-iqr-v4",
+      "description": "Qwen4 35B-A3B Uncensored, IQR-V4 with embedded DFlash2 drafter",
+      "source": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+      "recipes": [
+        "qwen4-35b-a3b-iq4r-v4-df2.recipe"
+      ],
+      "output": "qwen4-35b-a3b-uncensored-iqr-v4.rad",
+      "notes": "Same 84-rule pipeline as StillDeadcode/qwen4-35b-a3b-iqr-v4, applied to the OpenUncensored directional-ablation fine-tune. Identity Hessians, so attention, SSM and delta-net projections fall back to RTN. Declares 262144 context, not 1M. Published as pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4."
     }
   ]
 }

@@ -1,11 +1,14 @@
-# GOAL Report: Three Radiance Models
+# GOAL Report: Four Radiance Models
 
 Build-and-publish task. Targets A and B were built with
 `docker.io/stilldeadcode/radiance:2.5.0` (digest
 `sha256:25cdef937223b303d6c8657c902da018179a4af2bc97e3ad2c20450027cb82d1`).
 Target C was rebuilt with `docker.io/stilldeadcode/radiance:2.6.0` (digest
 `sha256:b613c28243102b0f748582cd52a9bdac086789f50e0d5ff370016fd152a39c4e`),
-because 2.6.0 ships the recipe written for the bf16 release of Qwen4.
+because 2.6.0 ships the recipe written for the bf16 release of Qwen4. Target D,
+added later at the user's request, reproduces the published IQR-V4 pipeline of
+`StillDeadcode/qwen4-35b-a3b-iqr-v4` on the uncensored Qwen4 source, also on
+2.6.0.
 
 Scope change: the original GOAL asked for private repositories. The user then
 asked for public repositories holding only models that run on one 32 GB card.
@@ -40,6 +43,7 @@ fit 16 GB.
 | A, Swift 1.5 Qwen3.8 27B Uncensored IQ4R-V4 | `0c7d5ed449852ba62df1365e38513c9d18498b28` (Swift 1.5 27B, vhead45 split) | None. The uncensoring step cannot run on the available hardware | Not applicable | Blocked: the 27.8B checkpoint does not fit one 16 GB card in 4-bit, and Heretic rejects a CPU or multi-device load | `pvelati/Swift-1.5-Qwen3.8-27b-Uncensored-IQ4R-V4` | public | BLOCKED |
 | B, Swift Inkling 2 Mini | `b4c962b25540c023f77ff688919ffd2e454fb62a` | `out/swift-inkling-2-mini-uncensored-iq4r-v4-vision.rad`, IQ4R-V4 with DFlash2 and vision, 14.43 GiB | VALIDATED (rad-info 14.43 GiB, 7250 weights, 185 metadata keys, SHA-256 `c865c107...`); no live serving run | 14.43 GiB container, one card at `tp: 1`; bf16 is 48.57 GiB and needs two cards | `pvelati/Swift-Inkling-2-Mini-Uncensored-IQ4R-V4` | public | PUBLISHED_PUBLIC |
 | C, Qwen4 35B-A3B Uncensored W4NL64-I8 | `0b86787a3396095bc19ab2746ac58040ee53cc01` | `out/qwen4-35b-a3b-uncensored-w4nl64-i8-v2.rad`, w4nl64 v2 recipe on 2.6.0, 39.24 GiB, 22,149 weights | VALIDATED (rad-info 39.24 GiB, 184 metadata keys, 248077 tokens, chat template 11895 bytes, SHA-256 `8dd7cb27...`); no live serving run | One 262k sequence is about 25 GiB and fits; 4 x 262k may exceed 32 GB; PLE table host-placed | `pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8` | public | PUBLISHED_PUBLIC |
+| D, Qwen4 35B-A3B Uncensored IQR-V4 with DFlash2 | `0b86787a3396095bc19ab2746ac58040ee53cc01` | `out/qwen4-35b-a3b-uncensored-iqr-v4.rad`, 84-rule IQ4R-V4 recipe with the RadixArk DFlash2 drafter and the bf16 vision tower, 40.52 GiB, 21,685 weights | VALIDATED (rad-info 40.52 GiB, 239 metadata keys, 248077 tokens, `qwen4exp`, SHA-256 `eeb812be...`); no live serving run | One 262144-token sequence with the PLE table on disk leaves about 21.5 GiB of weights in VRAM; the container declares 262144 context, not 1M | `pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4` | public | PUBLISHED_PUBLIC |
 
 ## Target A, Swift 1.5 Qwen3.8 27B, Uncensored IQ4R-V4 (BLOCKED)
 
@@ -199,6 +203,63 @@ fit 16 GB.
   42,136,600,576 bytes), with README `d7181dc3` and manifest `1840279d`. The
   repository tree shows the container at its full size.
 
+## Target D, Qwen4 35B-A3B Uncensored IQR-V4 with DFlash2 (Apache-2.0)
+
+- **Request:** the user asked for the reference
+  `StillDeadcode/qwen4-35b-a3b-iqr-v4` container, but uncensored, published as
+  a new repository without replacing anything already on the Hub. This artifact
+  is target D and leaves A, B and C untouched.
+- **Source:** `OpenUncensored/Qwen4-35B-A3B-Uncensored`, revision
+  `0b86787a3396095bc19ab2746ac58040ee53cc01`, the same bf16 release used for
+  target C. It applies directional ablation to 78 tensors in layers 8 to 33.
+- **Recipe:** `recipes/qwen4-35b-a3b-iq4r-v4-df2.recipe`, taken unchanged from
+  the reference repository (84 rules). It rotates QSA, attention, SSM and
+  delta-net projections and stores them as an int4 trellis with a f32 row scale
+  and a bf16 block scale, keeps the hyper-connection mixers and the PLE key and
+  value projections in bf16, stores routed experts as `fp4_e2m1` in 32-wide
+  groups with `e8m0` scales, keeps the head int8 with a 2-bit draft part, and
+  fixes the PLE n-gram scale at `0.005126953125`.
+- **Drafter and vision:** `RadixArk/Qwen4-35B-A3B-Dflash2`, revision
+  `cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7`, embedded at MXFP4 with a 2-bit
+  draft head. The checkpoint MTP head is not used, so the 31 `mtp.*` tensors
+  are left out. The 333-tensor bf16 vision tower is included.
+- **Calibration, and why the result is RTN-equivalent:** the reference recipe
+  expects a 12.32M-token BF16 Hessian corpus. Producing it needs the 106 GB
+  BF16 checkpoint resident in host memory, and this machine has 30 GiB, with no
+  remote build host allowed. The build therefore used identity Hessians in
+  `calib/qwen4-identity` (320 `RADGRAM2` files, 8 stems by 40 layers, 8.2 GB).
+  Identity grams degenerate under the Hadamard rotation, and the quantiser says
+  so: `N-1 of N columns ... were never exercised by the calibration corpus` and
+  `the Hessian ... is not positive definite even damped; rounding it to
+  nearest`. Attention, SSM and delta-net projections therefore fell back to
+  round-to-nearest. The encodings, group sizes and kept tensors match the
+  reference, but the published reference quality (KL mean 0.02164, top-1
+  95.12%) is not reproduced and is not claimed.
+- **Context:** the container declares 262144 tokens. Declaring 1M is refused by
+  the QSA score plane check, which keeps `max_ctx/4` rows of scores under
+  512 MiB (`the QSA score plane would be ... MiB. Lower either.`). The
+  checkpoint still carries `n_ctx_train 1048576`.
+- **Build:** `CALIB=$PWD/calib/qwen4-identity RADIANCE_PODMAN_GPU=1
+  ./scripts/rad-convert.sh models/hf/OpenUncensored/Qwen4-35B-A3B-Uncensored
+  -o out/qwen4-35b-a3b-uncensored-iqr-v4.rad --recipe
+  recipes/qwen4-35b-a3b-iq4r-v4-df2.recipe --draft-model
+  models/hf/RadixArk/Qwen4-35B-A3B-Dflash2 --kv-cache-dtype i8 --max-spec 3
+  --max-ctx 262144 --max-tok 2048 --gpus 0 --no-resume`, run on the local RX
+  9070 XT, about 78 minutes.
+- **Plan and result:** 21,685 logical weights, 20,694 quantised by the recipe
+  and 991 kept. Output `out/qwen4-35b-a3b-uncensored-iqr-v4.rad`,
+  43,512,446,976 bytes (40.52 GiB), SHA-256
+  `eeb812be032ff9ea896ac4fe860f0fc21f0e6211e03ba0388e1179380f54bea1`,
+  `rad-info` 239 metadata keys, architecture `qwen4exp`, 248077 tokens, 40
+  layers, 256 experts with top-8 plus one shared.
+- **Quantisation error:** QSA, attention, SSM and delta-net rules mean about
+  `6.2e-03` to `6.3e-03` per weight, routed expert rules about `6.8e-02`,
+  drafter rules about `1.2e-01`, worst `dflash.draft_head.weight` `4.3e-01`.
+- **Single-card plan:** `tp: 1`, `max-model-len: 262144`,
+  `kv-cache-dtype: i8`, `ngram-placement: disk`, `checkpoint-slots: 32`,
+  `num-speculative-tokens: 3`. The 19 GiB PLE table stays on the host, leaving
+  about 21.5 GiB of weights in VRAM. Peak VRAM was not measured.
+
 ## Blockers and limits
 
 - No live serving run was performed on the R9700 in this workspace. Single-card
@@ -229,9 +290,12 @@ fit 16 GB.
   W4NL64-I8 on 2.6.0, published as `qwen4-35b-a3b-uncensored-w4nl64-i8.rad`)
 - `out/swift-1.5-qwen3.8-27b-bf16-robe.rad` (Target A, bf16, two cards, not
   published)
+- `out/qwen4-35b-a3b-uncensored-iqr-v4.rad` (Target D, uncensored IQR-V4 with
+  DFlash2, published)
 
 ## Repository URLs
 
 - https://huggingface.co/pvelati/Swift-1.5-Qwen3.8-27b-Uncensored-IQ4R-V4 (public)
 - https://huggingface.co/pvelati/Swift-Inkling-2-Mini-Uncensored-IQ4R-V4 (public)
 - https://huggingface.co/pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8 (public)
+- https://huggingface.co/pvelati/Qwen4-35B-A3B-Uncensored-IQR-V4 (public)

@@ -1,0 +1,103 @@
+# Qwen/Qwen4-35B-A3B iq4r-v4 (12.32M-token 1M-context BF16-calibrated GPTQ + Vision + MXFP4 DFlash2)
+# Incorporates:
+#   - Exact-fit PLE E4M3 scale (0.005126953125 = 2.297/448)
+#   - Pure BF16 hyper-connection mixers (*_hc_down.weight, *_hc_up.weight)
+#   - Pure BF16 PLE projections (blk.*.ple_key.weight, blk.*.ple_value.weight)
+#   - 9 measured BF16 super-outlier routed experts (L22.140, L26.201, L31.59, L32.44, L36.8, L37.190, L38.68, L39.200, L39.11)
+#   - RadixArk/Qwen4-35B-A3B-Dflash2 quantized to OCP-MXFP4 + u2 draft head (matching Qwen3.8-27B IQR-V4)
+#   - Full 333-tensor BF16 vision tower preserved
+# CALIB must point to the 12.32M-token BF16 RADGRAM2 directory.
+
+# RadixArk DFlash2 drafter (OCP-MXFP4 linears + u2 draft head)
+dflash.draft_head.weight             rtn  codes=u2 zero=u8 group=128 scale=f16 rule=search
+dflash.fc.weight                     rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.attn_q.weight           rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.attn_k.weight           rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.attn_v.weight           rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.attn_output.weight      rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.ffn_gate_up.weight      rtn  codes=fp4_e2m1 group=32 scale=e8m0
+dflash.blk.*.ffn_down.weight         rtn  codes=fp4_e2m1 group=32 scale=e8m0
+
+# Measured BF16 super-outlier experts (top-4 on 8 high-energy layers; TP1/TP2/TP4 compatible; ~192 MiB total)
+blk.22.ffn_gate_up_exps.140.weight      cast dtype=bf16
+blk.22.ffn_down_exps.140.weight         cast dtype=bf16
+blk.22.ffn_gate_up_exps.107.weight      cast dtype=bf16
+blk.22.ffn_down_exps.107.weight         cast dtype=bf16
+blk.22.ffn_gate_up_exps.91.weight      cast dtype=bf16
+blk.22.ffn_down_exps.91.weight         cast dtype=bf16
+blk.22.ffn_gate_up_exps.183.weight      cast dtype=bf16
+blk.22.ffn_down_exps.183.weight         cast dtype=bf16
+blk.26.ffn_gate_up_exps.201.weight      cast dtype=bf16
+blk.26.ffn_down_exps.201.weight         cast dtype=bf16
+blk.26.ffn_gate_up_exps.116.weight      cast dtype=bf16
+blk.26.ffn_down_exps.116.weight         cast dtype=bf16
+blk.26.ffn_gate_up_exps.244.weight      cast dtype=bf16
+blk.26.ffn_down_exps.244.weight         cast dtype=bf16
+blk.26.ffn_gate_up_exps.154.weight      cast dtype=bf16
+blk.26.ffn_down_exps.154.weight         cast dtype=bf16
+blk.31.ffn_gate_up_exps.59.weight      cast dtype=bf16
+blk.31.ffn_down_exps.59.weight         cast dtype=bf16
+blk.31.ffn_gate_up_exps.206.weight      cast dtype=bf16
+blk.31.ffn_down_exps.206.weight         cast dtype=bf16
+blk.31.ffn_gate_up_exps.178.weight      cast dtype=bf16
+blk.31.ffn_down_exps.178.weight         cast dtype=bf16
+blk.31.ffn_gate_up_exps.70.weight      cast dtype=bf16
+blk.31.ffn_down_exps.70.weight         cast dtype=bf16
+blk.32.ffn_gate_up_exps.44.weight      cast dtype=bf16
+blk.32.ffn_down_exps.44.weight         cast dtype=bf16
+blk.32.ffn_gate_up_exps.56.weight      cast dtype=bf16
+blk.32.ffn_down_exps.56.weight         cast dtype=bf16
+blk.32.ffn_gate_up_exps.164.weight      cast dtype=bf16
+blk.32.ffn_down_exps.164.weight         cast dtype=bf16
+blk.32.ffn_gate_up_exps.14.weight      cast dtype=bf16
+blk.32.ffn_down_exps.14.weight         cast dtype=bf16
+blk.36.ffn_gate_up_exps.8.weight      cast dtype=bf16
+blk.36.ffn_down_exps.8.weight         cast dtype=bf16
+blk.36.ffn_gate_up_exps.17.weight      cast dtype=bf16
+blk.36.ffn_down_exps.17.weight         cast dtype=bf16
+blk.36.ffn_gate_up_exps.36.weight      cast dtype=bf16
+blk.36.ffn_down_exps.36.weight         cast dtype=bf16
+blk.36.ffn_gate_up_exps.213.weight      cast dtype=bf16
+blk.36.ffn_down_exps.213.weight         cast dtype=bf16
+blk.37.ffn_gate_up_exps.190.weight      cast dtype=bf16
+blk.37.ffn_down_exps.190.weight         cast dtype=bf16
+blk.37.ffn_gate_up_exps.86.weight      cast dtype=bf16
+blk.37.ffn_down_exps.86.weight         cast dtype=bf16
+blk.37.ffn_gate_up_exps.136.weight      cast dtype=bf16
+blk.37.ffn_down_exps.136.weight         cast dtype=bf16
+blk.37.ffn_gate_up_exps.12.weight      cast dtype=bf16
+blk.37.ffn_down_exps.12.weight         cast dtype=bf16
+blk.38.ffn_gate_up_exps.68.weight      cast dtype=bf16
+blk.38.ffn_down_exps.68.weight         cast dtype=bf16
+blk.38.ffn_gate_up_exps.214.weight      cast dtype=bf16
+blk.38.ffn_down_exps.214.weight         cast dtype=bf16
+blk.38.ffn_gate_up_exps.4.weight      cast dtype=bf16
+blk.38.ffn_down_exps.4.weight         cast dtype=bf16
+blk.38.ffn_gate_up_exps.48.weight      cast dtype=bf16
+blk.38.ffn_down_exps.48.weight         cast dtype=bf16
+blk.39.ffn_gate_up_exps.200.weight      cast dtype=bf16
+blk.39.ffn_down_exps.200.weight         cast dtype=bf16
+blk.39.ffn_gate_up_exps.11.weight      cast dtype=bf16
+blk.39.ffn_down_exps.11.weight         cast dtype=bf16
+blk.39.ffn_gate_up_exps.29.weight      cast dtype=bf16
+blk.39.ffn_down_exps.29.weight         cast dtype=bf16
+blk.39.ffn_gate_up_exps.68.weight      cast dtype=bf16
+blk.39.ffn_down_exps.68.weight         cast dtype=bf16
+
+# Trunk (BF16-calibrated GPTQ; shared experts rotated i8)
+blk.*.attn_qg.weight                 gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.attn_k.weight                  gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.attn_v.weight                  gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.attn_output.weight             gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.ssm_inz.weight                 gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.ssm_out.weight                 gptq codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search calib=$CALIB
+blk.*.ffn_gate_up_shexp.weight       rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.*.ffn_down_shexp.weight          rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+
+# Routed experts (256E x 40L)
+blk.*.ffn_gate_up_exps.*.weight      gptq codes=u4 tcq=16 tcq_code=mad tcq_rows=128 block=1x* scale=f32 transform=fwht128 tcq_gain=1.12 damp=0.01 calib=$CALIB tcq_order=1
+blk.*.ffn_down_exps.*.weight         gptq codes=u4 tcq=16 tcq_code=mad tcq_rows=128 block=1x* scale=f32 transform=fwht128 tcq_gain=1.12 damp=0.01 calib=$CALIB tcq_order=1
+
+# lm_head (int8 unrotated) and exact-fit E4M3 PLE n-gram table (448 * 0.005126953125 = 2.296875)
+output.weight                        rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.ple_ngram.weight               rtn  codes=fp8_e4m3 block=*x* scale=bf16 rule=fixed scale_value=0.005126953125
